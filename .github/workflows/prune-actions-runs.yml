@@ -1,0 +1,63 @@
+name: Prune old Actions runs
+
+on:
+  schedule:
+    - cron: "23 3 1 * *"
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Delete workflow runs older than this many days"
+        type: number
+        default: 30
+      dry_run:
+        description: "Only count and list the runs that would be deleted"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+
+env:
+  RETENTION_DAYS: "30"
+  DRY_RUN: "true"
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prune workflow runs past the retention window
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_RETENTION_DAYS: ${{ inputs.retention_days }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          retention_days="${INPUT_RETENTION_DAYS:-$RETENTION_DAYS}"
+          dry_run="${INPUT_DRY_RUN:-$DRY_RUN}"
+          cutoff="$(date -u -d "${retention_days} days ago" +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Retention window: ${retention_days} days (cutoff ${cutoff}); dry run: ${dry_run}"
+          total=0
+          while IFS=$'\t' read -r workflow_id workflow_name; do
+            candidates="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow_id}/runs?status=completed&per_page=100" --paginate --jq ".workflow_runs[] | select(.created_at < \"${cutoff}\") | \"\(.id) \(.created_at)\"")"
+            if [ -z "${candidates}" ]; then
+              echo "${workflow_name}: 0 runs past the retention window"
+              continue
+            fi
+            count="$(printf '%s\n' "${candidates}" | wc -l)"
+            if [ "${dry_run}" = "true" ]; then
+              echo "${workflow_name}: ${count} run(s) would be deleted:"
+              printf '%s\n' "${candidates}"
+            else
+              while IFS=' ' read -r run_id _created_at; do
+                gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}" >/dev/null
+                echo "${workflow_name}: deleted run ${run_id}"
+              done <<< "${candidates}"
+              echo "${workflow_name}: deleted ${count} run(s)"
+            fi
+            total=$((total + count))
+          done < <(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows" --paginate --jq '.workflows[] | [.id, .name] | @tsv')
+          if [ "${dry_run}" = "true" ]; then
+            echo "Dry run: ${total} run(s) would be deleted in total"
+          else
+            echo "Deleted ${total} run(s) in total"
+          fi
