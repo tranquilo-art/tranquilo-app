@@ -148,8 +148,16 @@ describe("/shelf/{slug} share page", () => {
   it("never redirects back to itself", async () => {
     const res = await call(pageHandler, "shelf-no-such-shelf");
     expect(res.body).not.toContain(
-      'location.replace("https://tranquilo.art/shelf/',
+      'id="go" href="https://tranquilo.art/shelf/',
     );
+  });
+
+  it("has no inline script, so the CSP needs no 'unsafe-inline'", async () => {
+    const res = await call(pageHandler, "shelf-no-such-shelf");
+    expect(res.body).toContain('<script src="/redirect.js" defer></script>');
+    // Only the redirect.js tag above: no inline script of any kind or case.
+    const scripts = String(res.body).toLowerCase().split("<script").length - 1;
+    expect(scripts).toBe(1);
   });
 
   it("404s an unknown shelf with its own message", async () => {
