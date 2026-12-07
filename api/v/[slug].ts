@@ -163,15 +163,6 @@ function metaTags(opts: PageMeta) {
     }`;
 }
 
-function scriptSafeJson(value: string): string {
-  return JSON.stringify(value)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026")
-    .replace(/\u2028/g, "\\u2028")
-    .replace(/\u2029/g, "\\u2029");
-}
-
 function renderPage(opts: PageMeta) {
   // redirectUrl can be an external museum page (a withdrawn item's own
   // url) rather than always /index.html, so a stale bookmark lands
@@ -188,13 +179,11 @@ function renderPage(opts: PageMeta) {
     ${metaTags(opts)}
     </head>
     <body>
-    <p>${opts.statusNote} <a href="${escapeHtml(opts.redirectUrl)}">${redirectLabel}</a>.</p>
+    <p>${opts.statusNote} <a id="go" href="${escapeHtml(opts.redirectUrl)}">${redirectLabel}</a>.</p>
     ${
-      opts.redirectUrl
-        ? // JSON.stringify leaves "<" alone, so a "</script>" inside the
-          // URL would close this tag early -- \u003c keeps it inert.
-          `<script>location.replace(${scriptSafeJson(opts.redirectUrl)});</script>`
-        : ""
+      // redirect.js follows the link above, so the page needs no inline
+      // script and the CSP can leave 'unsafe-inline' out of script-src.
+      opts.redirectUrl ? `<script src="/redirect.js" defer></script>` : ""
     }
     </body>
     </html>`;
