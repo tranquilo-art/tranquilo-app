@@ -67,8 +67,8 @@ import type { Storyline, StorylineIndexEntry } from "./types/Storyline";
 import "./components/TranquiloSupportStrip";
 import "./components/TranquiloNewsletterModal";
 import {
-  onAccountSignOut,
-  setAccountUser,
+  onSignedInOpen,
+  setAccountSignedIn,
 } from "./components/TranquiloAccountModal";
 import type { TranquiloTopbar } from "./components/TranquiloTopbar";
 import "./components/TranquiloTopbar";
@@ -746,14 +746,10 @@ class TranquiloApp {
         showCollectionView();
       },
       onFilterBannerClear: () => {
-        filterState.setSource(null);
-        filterState.setArtist(null);
-        filterState.setSearch(null);
-        filterState.setConcept(null);
-        filterState.setCollectionFilter(false);
-        hideFilterBanner();
-        renderChips();
-        feedEl.render();
+        clearFilterBanner();
+      },
+      onAccountSignOut: () => {
+        void signOutAccount();
       },
       onFilterBannerExport: () => {
         trackEvent("export_click", {});
@@ -881,6 +877,7 @@ class TranquiloApp {
 
     // The browser's own saves, or the account's while signed in.
     let savedStore: CollectionStore | AccountCollection = collectionStore;
+    let accountEmail: string | null = null;
 
     function collectionKeyFor(item: any) {
       return savedStore.keyFor(item);
@@ -912,14 +909,24 @@ class TranquiloApp {
       if (filterState.getCollectionFilter()) feedEl.render();
     }
 
+    function setAccountEmail(email: string | null) {
+      accountEmail = email;
+      setAccountSignedIn(email !== null);
+      topbarEl.setSignedIn(email !== null);
+      updateCollectionToggle();
+    }
+
+    async function signOutAccount() {
+      await signOut();
+      savedStore = collectionStore;
+      setAccountEmail(null);
+      showToast(t("account.toast.signedOut"));
+      if (filterState.getCollectionFilter()) clearFilterBanner();
+      redrawSaves();
+    }
+
     async function startAccount() {
-      onAccountSignOut(async () => {
-        await signOut();
-        savedStore = collectionStore;
-        setAccountUser(null);
-        showToast(t("account.toast.signedOut"));
-        redrawSaves();
-      });
+      onSignedInOpen(() => showCollectionView());
       let email: string | null;
       if (signInToken) {
         email = await verifySignIn(signInToken);
@@ -930,7 +937,7 @@ class TranquiloApp {
         email = await currentUser();
       }
       if (!email) return;
-      setAccountUser(email);
+      setAccountEmail(email);
       const saves = await signInSaves(collectionStore, (why) => {
         showToast(
           t(why === "full" ? "account.toast.full" : "account.toast.saveFailed"),
@@ -949,6 +956,9 @@ class TranquiloApp {
 
     function updateCollectionToggle() {
       topbarEl.setCollectionActive(filterState.getCollectionFilter());
+      topbarEl.setAccountActive(
+        accountEmail !== null && filterState.getCollectionFilter(),
+      );
       topbarEl.setCollectionCount(collectionCount());
     }
 
@@ -1119,6 +1129,17 @@ class TranquiloApp {
       feedEl.render();
     }
 
+    function clearFilterBanner() {
+      filterState.setSource(null);
+      filterState.setArtist(null);
+      filterState.setSearch(null);
+      filterState.setConcept(null);
+      filterState.setCollectionFilter(false);
+      hideFilterBanner();
+      renderChips();
+      feedEl.render();
+    }
+
     function showCollectionView() {
       filterState.setSource(null);
       filterState.setArtist(null);
@@ -1135,6 +1156,7 @@ class TranquiloApp {
         }),
       );
       topbarEl.setFilterBannerExportVisible(true);
+      topbarEl.setFilterBannerAccount(accountEmail);
       renderChips();
       feedEl.render();
       trackEvent("collection_view_open", { count: collectionCount() });
