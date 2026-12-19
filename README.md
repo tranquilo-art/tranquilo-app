@@ -139,3 +139,119 @@ Found a security issue? Please see [SECURITY.md](SECURITY.md) rather than openin
 | [SECURITY.md](SECURITY.md) | What this project handles, and how to report a vulnerability |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose and submit changes |
 | [AGENTS.md](AGENTS.md) | Conventions for AI coding agents working in this repo |
+
+## Provisioning infrastructure
+
+0. Prerequisites: Bun 1.x, AWS CLI v2, jq
+```
+bun --version && aws --version && jq --version
+```
+
+1. Install cloudgear (not published to a registry yet)
+```
+git clone https://github.com/elaous/cloudgear.git ~/cloudgear
+cd ~/cloudgear
+bun install
+bun run link          # links the cloudgear CLI and the @cloudgear/* packages
+```
+
+if you cloned it before: git pull origin main && bun install
+
+2. Link cloudgear into the app, from the app's directory
+```
+cd <path to tranquilo-app>
+bun link cloudgear @cloudgear/dns @cloudgear/secrets @cloudgear/core @cloudgear/blob @cloudgear/cdn @cloudgear/functions
+cloudgear --help
+```
+
+The `cloudgear:*` scripts in `package.json` run `bunx --no-install cloudgear`, so they MUST
+use this linked binary and never fetch a package of that name from the npm registry.
+They fail if the link is missing; repeat this step instead of removing `--no-install`.
+
+3. Configure your deployment and sign in to AWS (SSO)
+```
+cp .env.cloudgear.example .env.cloudgear      # git-ignored
+# set ENV_DOMAIN, ENV_ZONE (your DNS names), ENV_SSM_PATH, AWS_ACCOUNT_ID, AWS_PROFILE and AWS_REGION
+aws sso login --profile <your-sso-profile>
+```
+
+`setup.ts` builds `web.<ENV_DOMAIN>`, `api.<ENV_DOMAIN>` and `cdn.prod.<ENV_DOMAIN>` from these
+variables, so a clone deploys to its own domain and AWS account. Every `cloudgear:*` script
+loads `.env.cloudgear` and refuses to run when the profile is not the account in `AWS_ACCOUNT_ID`.
+`AWS_REGION` MUST be `us-east-1` while CloudFront and ACM certificates are in use.
+
+3b. Create the S3 bucket that holds the cloudgear state (once per account)
+```
+bun run cloudgear:state:bootstrap
+```
+
+It creates `cloudgear-state-<AWS_ACCOUNT_ID>` (override with `CLOUDGEAR_STATE_BUCKET`) with versioning,
+default encryption and Block Public Access, and every script then passes
+`CLOUDGEAR_STATE=s3://<bucket>/tranquilo-app/` to cloudgear. If you have a local `.cloudgear/state.json`,
+upload it once with `bun run cloudgear:state push`.
+
+4. Gandi token for the DNS records (not stored anywhere by cloudgear)
+```
+read -rs GANDI_TOKEN && export GANDI_TOKEN
+```
+
+5. Store the app's secrets in SSM under `ENV_SSM_PATH`
+```
+bun run cloudgear:env -- .env.prod
+cloudgear secrets list             # every declared name should be "ok"
+```
+
+the env file MUST be git-ignored; cloudgear refuses a tracked one
+
+6. Generate the config from `setup.ts`
+```
+bun run cloudgear:generate -- --project tranquilo-app
+git add cloudgear.prototxt cloudgear.env.json   # commit these two together
+```
+
+7. Import what already exists (distributions, certificates, buckets).
+```
+cp .cloudgear/state.json .cloudgear/state.json.bak 2>/dev/null
+bun run cloudgear:import
+```
+
+skip it if `.cloudgear/state.json` already has them.
+
+8. Review: read-only, no AWS calls
+```
+bun run cloudgear:plan
+# expected: new Lambdas and schedules (+), api.<ENV_DOMAIN> (~), everything else no change
+bun --env-file=.env.cloudgear scripts/cloudgear.mts check-dns   # optional; apply runs it anyway
+```
+
+9. Dry run: apply WITHOUT --auto-approve prints the plan, runs the checks,
+```
+bun run cloudgear:apply -- --env prod
+```
+
+then asks "Do you want to apply?". Answer n to cancel.
+
+10. Apply for real, once the plan is what you expect
+```
+bun run cloudgear:apply -- --env prod --auto-approve
+```
+
+optional: `CG_DEBUG=true bun run cloudgear:apply -- --env prod --auto-approve` (logs every call)
+
+11. Check the result
+```
+bun run cloudgear:plan             # should now show no changes
+cat .cloudgear/endpoints.json      # deployed URLs
+curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"
+```
+
+check a POST route too; through CloudFront a POST needs the x-amz-content-sha256 header
+(router.fetch("name", { method: "POST", body }) adds it)
+
+**Notes:**
+
+* Step 7: it only reads from AWS and records state, and never changes cloud resources. If you already imported, import --all skips what is in state.
+* `apply` refuses on: a missing required secret or env variable (step 5), a DNS conflict, or a cloudgear.env.json that doesn’t match the config (re-run step 6). --skip-env-check and --skip-dns-check bypass those; use them only if you know why.
+* Step 10: if it stops partway, run the same command again, and it resumes.
+* State lives in S3 (step 3b); `.cloudgear/state.json` is only a git-ignored local cache of it. Never use cloudgear for this project without the `cloudgear:*` scripts, which set the state location.
+* Publishing the site: `bun run cloudgear:site` builds `dist/`, uploads it to `s3://web.<ENV_DOMAIN>` and invalidates the CDN.
