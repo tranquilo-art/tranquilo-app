@@ -50,6 +50,21 @@ describe("attachApiOrigin", () => {
     expect(attachApiOrigin(out, SITE_API_PATTERNS)).toBe(out);
   });
 
+  it("replaces its own block when the patterns change and keeps other origins", () => {
+    const other = `  attached {\n    id: "media"\n    origin: "{}"\n  }\n`;
+    const withOther = generated.replace("}\n", `${other}}\n`);
+    const first = attachApiOrigin(withOther, ["/a/*"]);
+    const second = attachApiOrigin(first, ["/b/*"]);
+    expect(behaviors(second).map((b) => b.pattern)).toEqual(["/b/*"]);
+    expect(second.match(/id: "api"/g)).toHaveLength(1);
+    expect(second).toContain('id: "media"');
+  });
+
+  it("sends the origin secret as a reference, never a value", () => {
+    expect(out).toContain("x-origin-secret");
+    expect(out).toContain("${ORIGIN_SECRET}");
+  });
+
   it("refuses a config without the site CDN first", () => {
     expect(() => attachApiOrigin('project: "t"\n', [])).toThrow(/no cdn/);
     expect(() =>

@@ -9,6 +9,7 @@ const valid = {
   AWS_REGION: "eu-west-1",
   ENV_SSM_PATH: "/cloudgear/example",
   GANDI_TOKEN: "token",
+  ORIGIN_SECRET: "secret",
 };
 
 describe("resolveCloudgearEnv", () => {

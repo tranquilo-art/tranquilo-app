@@ -33,7 +33,12 @@ export function attachedApiOrigin(patterns: readonly string[]): string {
     Id: API_ORIGIN_ID,
     DomainName: "api.${ENV_DOMAIN}",
     OriginPath: "",
-    CustomHeaders: { Quantity: 0 },
+    CustomHeaders: {
+      Quantity: 1,
+      Items: [
+        { HeaderName: "x-origin-secret", HeaderValue: "${ORIGIN_SECRET}" },
+      ],
+    },
     CustomOriginConfig: {
       HTTPPort: 80,
       HTTPSPort: 443,
@@ -47,7 +52,7 @@ export function attachedApiOrigin(patterns: readonly string[]): string {
     const behavior = {
       PathPattern: pattern,
       TargetOriginId: API_ORIGIN_ID,
-      ViewerProtocolPolicy: "https-only",
+      ViewerProtocolPolicy: "redirect-to-https",
       AllowedMethods: {
         Quantity: ALL_METHODS.length,
         Items: ALL_METHODS,
@@ -78,7 +83,19 @@ export function attachApiOrigin(
       "the first cdn block is not the site CDN (web.${ENV_DOMAIN})",
     );
   }
-  if (block.includes(`    id: ${quote(API_ORIGIN_ID)}`)) return config;
+  let from = end;
+  let to = end;
+  for (let at = start + 1; at < end; at++) {
+    if (lines[at] !== "  attached {") continue;
+    let close = at + 1;
+    while (lines[close] !== "  }") close++;
+    if (lines[at + 1] === `    id: ${quote(API_ORIGIN_ID)}`) {
+      from = at;
+      to = close + 1;
+      break;
+    }
+    at = close;
+  }
   const insert = attachedApiOrigin(patterns).trimEnd().split("\n");
-  return [...lines.slice(0, end), ...insert, ...lines.slice(end)].join("\n");
+  return [...lines.slice(0, from), ...insert, ...lines.slice(to)].join("\n");
 }

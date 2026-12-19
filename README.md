@@ -244,15 +244,19 @@ optional: `CG_DEBUG=true bun run cloudgear:apply -- --env prod --auto-approve` (
 ```
 bun run cloudgear:plan             # should now show no changes
 cat .cloudgear/endpoints.json      # deployed URLs
-curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"   # routes are registered per path; the router reads the concrete URL
+curl -i "https://api.<ENV_DOMAIN>/sitemap.xml"   # the API host
+curl -i "https://web.<ENV_DOMAIN>/sitemap.xml"   # the same route through the site CDN
 ```
 
-check a POST route too; through CloudFront a POST needs the x-amz-content-sha256 header
-(router.fetch("name", { method: "POST", body }) adds it)
+check a POST route too: it goes through the site CDN to API Gateway, so no extra header is needed
 
 **Notes:**
 
 * Routing: the API is served by API Gateway on `api.<ENV_DOMAIN>` with one route per path (see `setup.ts`; a test keeps it equal to `aws/router.ts`). The site CDN on `web.<ENV_DOMAIN>` serves `dist/` and forwards `/api/*` and the page routes (`/v/*`, `/s/*`, `/og/*`, `/img/*`, `/sitemap.xml`, ...) to that API as a second CloudFront origin. The origin is an `attached` block that `cloudgear:generate` adds to the local `cloudgear.prototxt` (`scripts/attachedOrigins.mts`); cloudgear keeps it across later generates and replaces `${ENV_DOMAIN}` from the environment. API responses are not cached, and cookies, query strings and the body are forwarded.
+* `ORIGIN_SECRET` is a long random string. It MUST be the same in `.env.cloudgear` and in `.env.prod` (stored in SSM at step 5). The site CDN sends it to the API as `x-origin-secret`; `lib/client-ip.ts` trusts `cloudfront-viewer-address` only when it matches, because `api.<ENV_DOMAIN>` is public. The deploy-time copy is recorded in the cloudgear state, so keep the state bucket private.
+* Store `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `IMG_CDN_BASE_URL` and `AUTH_SITE_ORIGIN` in SSM too; without them `/img` falls back to Vercel Blob and the auth origin falls back to the config value.
+* The API bundles `dist/index.html` when you run `generate`, and `cloudgear:site` keeps old hashed assets so those pages keep working until the next `generate` and `apply`. Prune `assets/` by hand after that.
+* Known gaps to check before cutover: Cloudgear's fixed 10 second Lambda timeout against the longest cron job (a retry could run a job again), the `vercel.json` security headers (CSP, nosniff, Referrer-Policy), which are not on the CDN, and HEAD on routes registered for GET only.
 * Auth: the API routes are public at the gateway (`authenticated: "none"`); every handler authenticates itself (session, webhook signature, cron bearer).
 * Store `CANONICAL_ORIGIN`, `RESEND_FROM_EMAIL` and `OPS_ALERT_EMAIL` in SSM with the other values (step 5); they are bound to the functions.
 * Cutover: turn off the Vercel crons in `vercel.json` when the EventBridge schedules go live, or every job runs twice.

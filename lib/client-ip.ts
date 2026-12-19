@@ -1,6 +1,7 @@
 // The one place a request's client IP is derived, for every rate limiter.
 // IPv6 clients are keyed by their /64 prefix.
 
+import { timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
 type HeaderValue = string | string[] | undefined;
@@ -16,6 +17,14 @@ function runtime(): Runtime {
   if (process.env.VERCEL) return "vercel";
   if (process.env.AWS_LAMBDA_FUNCTION_NAME) return "aws";
   return "other";
+}
+
+function fromOurCdn(headers: Record<string, HeaderValue> | undefined): boolean {
+  const secret = process.env.ORIGIN_SECRET;
+  if (!secret) return false;
+  const sent = Buffer.from(headerValue(headers?.["x-origin-secret"]));
+  const expected = Buffer.from(secret);
+  return sent.length === expected.length && timingSafeEqual(sent, expected);
 }
 
 function headerValue(value: HeaderValue): string {
@@ -96,7 +105,7 @@ export function clientIp(
   const headers = req?.headers;
   const where = runtime();
 
-  if (where === "aws") {
+  if (where === "aws" && fromOurCdn(headers)) {
     const viewer = normalize(
       headerValue(headers?.["cloudfront-viewer-address"]),
       true,

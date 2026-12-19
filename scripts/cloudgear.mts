@@ -17,6 +17,7 @@ export const REQUIRED_VARS = [
   "AWS_REGION",
   "ENV_SSM_PATH",
   "GANDI_TOKEN",
+  "ORIGIN_SECRET",
 ] as const;
 
 export interface CloudgearEnv {
@@ -165,15 +166,6 @@ export function deploySite(cfg: CloudgearEnv): void {
     "--delete",
     "--cache-control",
     "no-cache",
-  ]);
-  aws(cfg, [
-    "s3",
-    "sync",
-    "dist/assets",
-    `${target}/assets/`,
-    "--delete",
-    "--cache-control",
-    immutable,
   ]);
   console.log(`Uploaded dist/ to ${target}`);
 }

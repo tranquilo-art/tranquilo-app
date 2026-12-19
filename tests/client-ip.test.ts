@@ -23,12 +23,36 @@ afterEach(() => {
 });
 
 describe("clientIp on AWS", () => {
-  beforeEach(asAws);
+  beforeEach(() => {
+    asAws();
+    process.env.ORIGIN_SECRET = "cdn-secret";
+  });
+
+  it("ignores a spoofed viewer address without the origin secret", () => {
+    expect(
+      clientIp({
+        headers: {
+          "cloudfront-viewer-address": "6.6.6.6:1",
+          "x-forwarded-for": "203.0.113.9",
+        },
+      }),
+    ).toBe("203.0.113.9");
+    expect(
+      clientIp({
+        headers: {
+          "x-origin-secret": "wrong-secret",
+          "cloudfront-viewer-address": "6.6.6.6:1",
+          "x-forwarded-for": "203.0.113.9",
+        },
+      }),
+    ).toBe("203.0.113.9");
+  });
 
   it("prefers CloudFront-Viewer-Address over a spoofed x-forwarded-for", () => {
     expect(
       clientIp({
         headers: {
+          "x-origin-secret": "cdn-secret",
           "cloudfront-viewer-address": "198.51.100.4:41234",
           "x-forwarded-for": "1.2.3.4, 198.51.100.4",
         },
@@ -39,7 +63,10 @@ describe("clientIp on AWS", () => {
   it("strips the port from an unbracketed IPv6 viewer address", () => {
     expect(
       clientIp({
-        headers: { "cloudfront-viewer-address": "2001:db8::1:51234" },
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "cloudfront-viewer-address": "2001:db8::1:51234",
+        },
       }),
     ).toBe("2001:db8:0:0::/64");
   });
@@ -47,7 +74,10 @@ describe("clientIp on AWS", () => {
   it("strips the port from a bracketed IPv6 viewer address", () => {
     expect(
       clientIp({
-        headers: { "cloudfront-viewer-address": "[2001:db8::1]:51234" },
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "cloudfront-viewer-address": "[2001:db8::1]:51234",
+        },
       }),
     ).toBe("2001:db8:0:0::/64");
   });
@@ -55,14 +85,22 @@ describe("clientIp on AWS", () => {
   it("maps an IPv4-mapped IPv6 viewer address to IPv4", () => {
     expect(
       clientIp({
-        headers: { "cloudfront-viewer-address": "::ffff:1.2.3.4:443" },
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "cloudfront-viewer-address": "::ffff:1.2.3.4:443",
+        },
       }),
     ).toBe("1.2.3.4");
   });
 
   it("groups one /64 into a single key and keeps other /64s apart", () => {
     const key = (addr: string) =>
-      clientIp({ headers: { "cloudfront-viewer-address": addr } });
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "cloudfront-viewer-address": addr,
+        },
+      });
     expect(key("2001:db8:1:2:aaaa::1:40000")).toBe(
       key(
         "2001:db8:1:2:bbbb:cccc:dddd:1:40001".replace(":1:40001", ":9:40001"),
@@ -75,6 +113,7 @@ describe("clientIp on AWS", () => {
     expect(
       clientIp({
         headers: {
+          "x-origin-secret": "cdn-secret",
           "cloudfront-viewer-address": "not-an-ip:80",
           "x-forwarded-for": "1.2.3.4, 203.0.113.7",
         },
@@ -125,6 +164,7 @@ describe("clientIp on Vercel", () => {
     expect(
       clientIp({
         headers: {
+          "x-origin-secret": "cdn-secret",
           "cloudfront-viewer-address": "6.6.6.6:1",
           "x-real-ip": "203.0.113.7",
         },
@@ -148,7 +188,12 @@ describe("clientIp on Vercel", () => {
 
   it("returns null when only the CloudFront header is present", () => {
     expect(
-      clientIp({ headers: { "cloudfront-viewer-address": "6.6.6.6:1" } }),
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "cloudfront-viewer-address": "6.6.6.6:1",
+        },
+      }),
     ).toBe(null);
   });
 });
@@ -158,6 +203,7 @@ describe("clientIp outside AWS and Vercel", () => {
     expect(
       clientIp({
         headers: {
+          "x-origin-secret": "cdn-secret",
           "cloudfront-viewer-address": "6.6.6.6:1",
           "x-forwarded-for": "203.0.113.7",
         },
