@@ -7,6 +7,7 @@ const seen = vi.hoisted(() => ({
 
 const handlerFor = (file: string) => ({
   default: (req: VercelRequest) => {
+    if (req.query.fail) throw new Error("boom");
     seen.calls.push({ file, query: { ...req.query } });
   },
 });
@@ -131,5 +132,21 @@ describe("aws/router routing", () => {
       expect(res.location).toBe("/pages/get-involved.html");
     }
     expect(seen.calls).toHaveLength(0);
+  });
+});
+
+describe("aws/router robustness", () => {
+  it("serves HEAD like GET", async () => {
+    await call("HEAD", "/sitemap.xml");
+    expect(seen.calls.map((c) => c.file)).toEqual(["sitemap"]);
+  });
+
+  it("answers 500 when a handler throws", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    seen.calls.length = 0;
+    const res = await call("GET", "/api/items", { fail: "1" });
+    errors.mockRestore();
+    expect(res.code).toBe(500);
+    expect(res.body).toEqual({ error: "Internal error" });
   });
 });

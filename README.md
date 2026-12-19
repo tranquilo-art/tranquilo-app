@@ -160,7 +160,7 @@ if you cloned it before: git pull origin main && bun install
 2. Link cloudgear into the app, from the app's directory
 ```
 cd <path to tranquilo-app>
-bun link cloudgear @cloudgear/dns @cloudgear/secrets @cloudgear/core @cloudgear/blob @cloudgear/cdn @cloudgear/functions
+bun run cloudgear:init
 cloudgear --help
 ```
 
@@ -198,7 +198,7 @@ read -rs GANDI_TOKEN && export GANDI_TOKEN
 5. Store the app's secrets in SSM under `ENV_SSM_PATH`
 ```
 bun run cloudgear:env -- .env.prod
-cloudgear secrets list             # every declared name should be "ok"
+bun --env-file=.env.cloudgear scripts/cloudgear.mts secrets list   # every declared name should be "ok"
 ```
 
 the env file MUST be git-ignored; cloudgear refuses a tracked one
@@ -206,7 +206,8 @@ the env file MUST be git-ignored; cloudgear refuses a tracked one
 6. Generate the config from `setup.ts`
 ```
 bun run cloudgear:generate -- --project tranquilo-app
-git add cloudgear.prototxt cloudgear.env.json   # commit these two together
+# The generated cloudgear.prototxt and cloudgear.env.json are not committed yet: the cloudgear Go analyzer
+# cannot read every handler in api/. Keep them local until it can.
 ```
 
 7. Import what already exists (distributions, certificates, buckets).
@@ -242,7 +243,7 @@ optional: `CG_DEBUG=true bun run cloudgear:apply -- --env prod --auto-approve` (
 ```
 bun run cloudgear:plan             # should now show no changes
 cat .cloudgear/endpoints.json      # deployed URLs
-curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"
+curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"   # the router answers only `/` and reads the original path from `?path=`
 ```
 
 check a POST route too; through CloudFront a POST needs the x-amz-content-sha256 header

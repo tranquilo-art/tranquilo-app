@@ -84,13 +84,18 @@ const routes = new Map<string, Route>(
 );
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const route = routes.get(`${req.method} ${req.query.path}`);
+  const method = req.method === "HEAD" ? "GET" : req.method;
+  const path = firstValue(req.query.path);
+  const route = routes.get(`${method} ${path}`);
 
-  if (route) {
+  if (!route) return res.status(404).json({ error: "Not found" });
+
+  try {
     const mod = await route.load();
     if (route.query) Object.assign(req.query, route.query(req));
     return await mod.default(req, res);
+  } catch (error) {
+    console.error("router handler failed", error);
+    return res.status(500).json({ error: "Internal error" });
   }
-
-  return res.status(404).json({ error: "Not found" });
 }

@@ -89,7 +89,16 @@ export function bootstrapState(cfg: CloudgearEnv): void {
   const bucket = cfg.stateBucket;
   const exists = spawnSync(
     "aws",
-    ["--profile", cfg.profile, "s3api", "head-bucket", "--bucket", bucket],
+    [
+      "--profile",
+      cfg.profile,
+      "--region",
+      cfg.region,
+      "s3api",
+      "head-bucket",
+      "--bucket",
+      bucket,
+    ],
     { encoding: "utf8" },
   );
   if (exists.status === 0) {
