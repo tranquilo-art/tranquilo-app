@@ -71,7 +71,7 @@ jobs:
       # Pinned cloudgear commit; bump deliberately.
       - name: Fetch cloudgear for setup.ts types
         env:
-          CLOUDGEAR_SHA: ab10ebb91cce4c3c77c4050a8520045c545be4e2
+          CLOUDGEAR_SHA: c0ac94512bc4b7c771898af332bea5d3c2e2b78a
         run: |
           git clone https://github.com/elaous/cloudgear "$RUNNER_TEMP/cloudgear"
           git -C "$RUNNER_TEMP/cloudgear" checkout "$CLOUDGEAR_SHA"
@@ -89,7 +89,7 @@ jobs:
             "compilerOptions": {
               "lib": ["ES2022"],
               "types": ["bun"],
-              "paths": { "@cloudgear/*": ["$RUNNER_TEMP/cloudgear/packages/*"] }
+              "paths": { "@cloudgear/*": ["$RUNNER_TEMP/cloudgear/ts/packages/*"] }
             },
             "include": ["setup.ts"]
           }
