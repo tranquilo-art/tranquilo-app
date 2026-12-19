@@ -14,6 +14,7 @@ export const REQUIRED_VARS = [
   "AWS_PROFILE",
   "AWS_REGION",
   "ENV_SSM_PATH",
+  "GANDI_TOKEN",
 ] as const;
 
 export interface CloudgearEnv {
