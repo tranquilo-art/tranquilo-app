@@ -5,7 +5,9 @@
 //   bun --env-file=.env.cloudgear scripts/cloudgear.mts site-deploy
 
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { attachApiOrigin, SITE_API_PATTERNS } from "./attachedOrigins.mts";
 
 export const REQUIRED_VARS = [
   "ENV_DOMAIN",
@@ -219,6 +221,19 @@ function main(argv: string[]): number {
     stdio: "inherit",
     env: { ...process.env, CLOUDGEAR_STATE: cfg.stateUrl },
   });
+  if (command === "generate" && child.status === 0) {
+    try {
+      const flag = argv.indexOf("--config");
+      const file = flag >= 0 ? argv[flag + 1] : "cloudgear.prototxt";
+      writeFileSync(
+        file,
+        attachApiOrigin(readFileSync(file, "utf8"), SITE_API_PATTERNS),
+      );
+    } catch (error) {
+      console.error((error as Error).message);
+      return 1;
+    }
+  }
   return child.status ?? 1;
 }
 

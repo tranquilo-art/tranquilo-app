@@ -1,0 +1,84 @@
+const ALL_METHODS = [
+  "GET",
+  "HEAD",
+  "OPTIONS",
+  "PUT",
+  "POST",
+  "PATCH",
+  "DELETE",
+];
+const CACHING_DISABLED = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad";
+const ALL_VIEWER_EXCEPT_HOST = "b689b0a8-53d0-40ab-baf2-68738e2966ac";
+
+export const API_ORIGIN_ID = "api";
+
+export const SITE_API_PATTERNS = [
+  "/api/*",
+  "/v1/*",
+  "/v/*",
+  "/s/*",
+  "/og/*",
+  "/img/*",
+  "/category/*",
+  "/shelf/*",
+  "/discover",
+  "/sitemap.xml",
+  "/pages/volunteer*",
+];
+
+const quote = (text: string) => JSON.stringify(text);
+
+export function attachedApiOrigin(patterns: readonly string[]): string {
+  const origin = {
+    Id: API_ORIGIN_ID,
+    DomainName: "api.${ENV_DOMAIN}",
+    OriginPath: "",
+    CustomHeaders: { Quantity: 0 },
+    CustomOriginConfig: {
+      HTTPPort: 80,
+      HTTPSPort: 443,
+      OriginProtocolPolicy: "https-only",
+      OriginSslProtocols: { Quantity: 1, Items: ["TLSv1.2"] },
+      OriginReadTimeout: 30,
+      OriginKeepaliveTimeout: 5,
+    },
+  };
+  const behaviors = patterns.map((pattern) => {
+    const behavior = {
+      PathPattern: pattern,
+      TargetOriginId: API_ORIGIN_ID,
+      ViewerProtocolPolicy: "https-only",
+      AllowedMethods: {
+        Quantity: ALL_METHODS.length,
+        Items: ALL_METHODS,
+        CachedMethods: { Quantity: 2, Items: ["GET", "HEAD"] },
+      },
+      CachePolicyId: CACHING_DISABLED,
+      OriginRequestPolicyId: ALL_VIEWER_EXCEPT_HOST,
+      Compress: true,
+    };
+    return `    behavior {\n      path_pattern: ${quote(pattern)}\n      behavior: ${quote(JSON.stringify(behavior))}\n    }\n`;
+  });
+  return `  attached {\n    id: ${quote(API_ORIGIN_ID)}\n    origin: ${quote(JSON.stringify(origin))}\n${behaviors.join("")}  }\n`;
+}
+
+/** Adds the api origin to the site CDN block of a generated config; a second call changes nothing. */
+export function attachApiOrigin(
+  config: string,
+  patterns: readonly string[],
+): string {
+  const lines = config.split("\n");
+  const start = lines.indexOf("cdn {");
+  if (start < 0) throw new Error("no cdn block in the generated config");
+  let end = start + 1;
+  while (end < lines.length && lines[end] !== "}") end++;
+  const block = lines.slice(start, end);
+  if (!block.includes('  domain: "web.${ENV_DOMAIN}"')) {
+    throw new Error(
+      "the first cdn block is not the site CDN (web.${ENV_DOMAIN})",
+    );
+  }
+  if (block.includes(`    id: ${quote(API_ORIGIN_ID)}`)) return config;
+  const insert = attachedApiOrigin(patterns).trimEnd().split("\n");
+  return [...lines.slice(0, end), ...insert, ...lines.slice(end)].join("\n");
+}

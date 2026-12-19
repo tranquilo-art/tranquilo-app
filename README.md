@@ -252,7 +252,7 @@ check a POST route too; through CloudFront a POST needs the x-amz-content-sha256
 
 **Notes:**
 
-* Routing: the API is served by API Gateway on `api.<ENV_DOMAIN>` with one route per path (see `setup.ts`; a test keeps it equal to `aws/router.ts`). The site CDN on `web.<ENV_DOMAIN>` serves only `dist/`. Browser calls to `/api/*`, `/v/*`, `/s/*`, `/sitemap.xml`, `/og/*` and `/img/*` on the site host do not reach the API until the site host forwards them (for example an attached CloudFront origin) or the frontend calls the API host. That choice is open and MUST be made before cutover.
+* Routing: the API is served by API Gateway on `api.<ENV_DOMAIN>` with one route per path (see `setup.ts`; a test keeps it equal to `aws/router.ts`). The site CDN on `web.<ENV_DOMAIN>` serves `dist/` and forwards `/api/*` and the page routes (`/v/*`, `/s/*`, `/og/*`, `/img/*`, `/sitemap.xml`, ...) to that API as a second CloudFront origin. The origin is an `attached` block that `cloudgear:generate` adds to the local `cloudgear.prototxt` (`scripts/attachedOrigins.mts`); cloudgear keeps it across later generates and replaces `${ENV_DOMAIN}` from the environment. API responses are not cached, and cookies, query strings and the body are forwarded.
 * Auth: the API routes are public at the gateway (`authenticated: "none"`); every handler authenticates itself (session, webhook signature, cron bearer).
 * Store `CANONICAL_ORIGIN`, `RESEND_FROM_EMAIL` and `OPS_ALERT_EMAIL` in SSM with the other values (step 5); they are bound to the functions.
 * Cutover: turn off the Vercel crons in `vercel.json` when the EventBridge schedules go live, or every job runs twice.
