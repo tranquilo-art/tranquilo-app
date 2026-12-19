@@ -53,7 +53,8 @@ async function call(
   path: string,
   query: Record<string, string> = {},
 ) {
-  const req = { method, query: { path, ...query } } as unknown as VercelRequest;
+  const url = `https://api.invalid${path}`;
+  const req = { method, url, query: { ...query } } as unknown as VercelRequest;
   const res = response();
   await handler(req, res as unknown as VercelResponse);
   return res;
@@ -68,7 +69,7 @@ describe("aws/router routing", () => {
     await call("GET", "/api/items", { q: "x" });
     await call("POST", "/api/track");
     await call("GET", "/sitemap.xml");
-    await call("GET", "/v/{slug}", { slug: "abc" });
+    await call("GET", "/v/abc");
     expect(seen.calls.map((c) => c.file)).toEqual([
       "items",
       "track",
@@ -96,25 +97,23 @@ describe("aws/router routing", () => {
 
   it("serves /discover as the discover page", async () => {
     await call("GET", "/discover");
-    expect(seen.calls).toEqual([
-      { file: "v", query: { path: "/discover", slug: "discover" } },
-    ]);
+    expect(seen.calls).toEqual([{ file: "v", query: { slug: "discover" } }]);
   });
 
   it("serves /category/{slug} as the category- page slug", async () => {
-    await call("GET", "/category/{slug}", { slug: "prints" });
+    await call("GET", "/category/prints");
     expect(seen.calls[0].file).toBe("v");
     expect(seen.calls[0].query.slug).toBe("category-prints");
   });
 
   it("serves /shelf/{id} as the shelf- page slug", async () => {
-    await call("GET", "/shelf/{id}", { id: "42" });
+    await call("GET", "/shelf/42");
     expect(seen.calls[0].query.slug).toBe("shelf-42");
   });
 
-  it("serves /s/{id} with the s- prefix, from id or slug", async () => {
-    await call("GET", "/s/{id}", { id: "7" });
-    await call("GET", "/s/{slug}", { slug: "8" });
+  it("serves /s/{id} with the s- prefix", async () => {
+    await call("GET", "/s/7");
+    await call("GET", "/s/8");
     expect(seen.calls.map((c) => c.query.slug)).toEqual(["s-7", "s-8"]);
   });
 
@@ -148,5 +147,20 @@ describe("aws/router robustness", () => {
     errors.mockRestore();
     expect(res.code).toBe(500);
     expect(res.body).toEqual({ error: "Internal error" });
+  });
+});
+
+describe("aws/router path parameters", () => {
+  it("takes parameters from the concrete path", async () => {
+    await call("GET", "/img/met/123/thumb");
+    expect(seen.calls[0]).toEqual({
+      file: "img",
+      query: { source: "met", id: "123", tier: "thumb" },
+    });
+  });
+
+  it("strips .png from the og slug", async () => {
+    await call("GET", "/og/hello.png");
+    expect(seen.calls[0].query.slug).toBe("hello");
   });
 });

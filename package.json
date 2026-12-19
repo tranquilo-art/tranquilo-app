@@ -19,7 +19,6 @@
     "cloudgear:init": "bun link cloudgear @cloudgear/core @cloudgear/functions @cloudgear/blob @cloudgear/debug @cloudgear/dns @cloudgear/cdn @cloudgear/secrets @cloudgear/events @cloudgear/iam",
     "cloudgear:generate": "bun --env-file=.env.cloudgear scripts/cloudgear.mts generate setup.ts",
     "cloudgear:plan": "bun --env-file=.env.cloudgear scripts/cloudgear.mts plan",
-    "cloudgear:apply:dry": "bun --env-file=.env.cloudgear scripts/cloudgear.mts apply --dry",
     "cloudgear:apply": "bun --env-file=.env.cloudgear scripts/cloudgear.mts apply",
     "vercel": "bun x vercel dev",
     "build": "bun run generate-config && bun run generate-env && bun x vite build",

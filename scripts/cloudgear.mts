@@ -143,14 +143,34 @@ export function bootstrapState(cfg: CloudgearEnv): void {
 
 export function deploySite(cfg: CloudgearEnv): void {
   const target = `s3://web.${cfg.domain}`;
-  aws(cfg, ["s3", "sync", "dist", `${target}/`, "--delete"]);
+  const immutable = "public, max-age=31536000, immutable";
   aws(cfg, [
     "s3",
     "sync",
     "dist/assets",
     `${target}/assets/`,
     "--cache-control",
-    "public, max-age=31536000, immutable",
+    immutable,
+  ]);
+  aws(cfg, [
+    "s3",
+    "sync",
+    "dist",
+    `${target}/`,
+    "--exclude",
+    "assets/*",
+    "--delete",
+    "--cache-control",
+    "no-cache",
+  ]);
+  aws(cfg, [
+    "s3",
+    "sync",
+    "dist/assets",
+    `${target}/assets/`,
+    "--delete",
+    "--cache-control",
+    immutable,
   ]);
   console.log(`Uploaded dist/ to ${target}`);
 }

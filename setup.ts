@@ -16,9 +16,7 @@ const region = env`AWS_REGION`;
   const cdn = new CDN(
     "aws",
     cert,
-    { webAcl: true, bucket, options: {
-      default_root_object: ""
-    } }
+    { webAcl: true, bucket }
   );
   await cdn.url();
 }
@@ -29,43 +27,63 @@ const $functions = async () => {
   const dns = new DNS("gandi", `api.${domain}`, { zone });
   const cert = new Cert("aws", dns);
 
+  const apiRoute = {
+    include: ["./dist/index.html"],
+    request: true,
+    response: VercelResponse,
+    env: secretEnv({
+      BLOB_READ_WRITE_TOKEN: "BLOB_READ_WRITE_TOKEN",
+      CANONICAL_ORIGIN: "CANONICAL_ORIGIN",
+      DATABASE_URL: "DATABASE_URL",
+      GELATO_KEY: "GELATO_KEY",
+      ITEMS_CURSOR_SECRET: "ITEMS_CURSOR_SECRET",
+      OPS_ALERT_EMAIL: "OPS_ALERT_EMAIL",
+      PATREON_WEBHOOK_SECRET: "PATREON_WEBHOOK_SECRET",
+      RESEND_API_KEY: "RESEND_API_KEY",
+      RESEND_FROM_EMAIL: "RESEND_FROM_EMAIL",
+      RESEND_WEBHOOK_SECRET: "RESEND_WEBHOOK_SECRET",
+      SENTRY_DSN: "SENTRY_DSN",
+      SENTRY_TRACES_SAMPLE_RATE: "SENTRY_TRACES_SAMPLE_RATE",
+      SUBMIT_NOTIFY_EMAIL: "SUBMIT_NOTIFY_EMAIL",
+      VERCEL_ENV: "VERCEL_ENV",
+    }),
+  };
+
   const router = new FunctionRouter("aws", {
-    authenticated: "iam",
+    cert,
+    authenticated: "none",
     mode: "remote",
     region,
     optionalEnv: [
       "BLOB_USAGE_SOFT_CAP_BYTES",
-      "CANONICAL_ORIGIN",
       "IMG_ADMIT_FASTPATH_REQUESTS",
       "IMG_ADMIT_FASTPATH_WINDOW_SECONDS",
-      "OPS_ALERT_EMAIL",
       "PRINT_REGION_DEV_COUNTRY",
-      "RESEND_FROM_EMAIL",
       "VERCEL_TEAM_ID",
       "SENTRY_DSN",
     ],
   })
-    .url("*", "/",  "./aws/router.ts", {
-      include: [
-        "./dist/index.html",
-      ],
-      request: true,
-      response: VercelResponse,
-      env: secretEnv({
-        BLOB_READ_WRITE_TOKEN: "BLOB_READ_WRITE_TOKEN",
-        DATABASE_URL: "DATABASE_URL",
-        GELATO_KEY: "GELATO_KEY",
-        ITEMS_CURSOR_SECRET: "ITEMS_CURSOR_SECRET",
-        PATREON_WEBHOOK_SECRET: "PATREON_WEBHOOK_SECRET",
-        RESEND_API_KEY: "RESEND_API_KEY",
-        RESEND_WEBHOOK_SECRET: "RESEND_WEBHOOK_SECRET",
-        SENTRY_DSN: "SENTRY_DSN",
-        SENTRY_TRACES_SAMPLE_RATE: "SENTRY_TRACES_SAMPLE_RATE",
-        SUBMIT_NOTIFY_EMAIL: "SUBMIT_NOTIFY_EMAIL",
-        VERCEL_ENV: "VERCEL_ENV",
-
-      }),
-    })
+    .url("GET", "/api/auth", "./aws/router.ts", { name: "get-api-auth", ...apiRoute })
+    .url("POST", "/api/auth", "./aws/router.ts", { name: "post-api-auth", ...apiRoute })
+    .url("GET", "/api/boards", "./aws/router.ts", { name: "get-api-boards", ...apiRoute })
+    .url("POST", "/api/boards", "./aws/router.ts", { name: "post-api-boards", ...apiRoute })
+    .url("GET", "/api/items", "./aws/router.ts", { name: "get-api-items", ...apiRoute })
+    .url("GET", "/v1/items", "./aws/router.ts", { name: "get-v1-items", ...apiRoute })
+    .url("POST", "/api/submit-collection", "./aws/router.ts", { name: "post-api-submit-collection", ...apiRoute })
+    .url("POST", "/api/subscribe", "./aws/router.ts", { name: "post-api-subscribe", ...apiRoute })
+    .url("POST", "/api/track", "./aws/router.ts", { name: "post-api-track", ...apiRoute })
+    .url("POST", "/api/webhooks/resend", "./aws/router.ts", { name: "post-api-webhooks-resend", ...apiRoute })
+    .url("POST", "/api/webhooks/patreon", "./aws/router.ts", { name: "post-api-webhooks-patreon", ...apiRoute })
+    .url("GET", "/sitemap.xml", "./aws/router.ts", { name: "get-sitemap-xml", ...apiRoute })
+    .url("GET", "/v/{slug}", "./aws/router.ts", { name: "get-v-slug", ...apiRoute })
+    .url("GET", "/s/{id}", "./aws/router.ts", { name: "get-s-id", ...apiRoute })
+    .url("GET", "/discover", "./aws/router.ts", { name: "get-discover", ...apiRoute })
+    .url("GET", "/category/{slug}", "./aws/router.ts", { name: "get-category-slug", ...apiRoute })
+    .url("GET", "/shelf/{id}", "./aws/router.ts", { name: "get-shelf-id", ...apiRoute })
+    .url("GET", "/img/{source}/{id}/{tier}", "./aws/router.ts", { name: "get-img-source-id-tier", ...apiRoute })
+    .url("GET", "/og/{slug}", "./aws/router.ts", { name: "get-og-slug", ...apiRoute })
+    .url("GET", "/pages/volunteer", "./aws/router.ts", { name: "get-pages-volunteer", ...apiRoute })
+    .url("GET", "/pages/volunteer.html", "./aws/router.ts", { name: "get-pages-volunteer-html", ...apiRoute })
     // cron jobs
     .url("GET", "/api/cron", "./api/cron/index.ts", {
       request: true,
@@ -76,7 +94,9 @@ const $functions = async () => {
         DATABASE_URL: "DATABASE_URL",
         GITHUB_BACKUP_TOKEN: "GITHUB_BACKUP_TOKEN",
         ITEMS_CURSOR_SECRET: "ITEMS_CURSOR_SECRET",
+        OPS_ALERT_EMAIL: "OPS_ALERT_EMAIL",
         RESEND_API_KEY: "RESEND_API_KEY",
+        RESEND_FROM_EMAIL: "RESEND_FROM_EMAIL",
         SENTRY_DSN: "SENTRY_DSN",
         SENTRY_TRACES_SAMPLE_RATE: "SENTRY_TRACES_SAMPLE_RATE",
         SUBMIT_NOTIFY_EMAIL: "SUBMIT_NOTIFY_EMAIL",
@@ -96,15 +116,9 @@ const $functions = async () => {
     })
   ;
 
-  const cdn = new CDN(
-    "aws",
-    cert,
-    { webAcl: true, router }
-  );
+  router.listen();
 
-  await cdn.url();
-
-  return cdn;
+  return router;
 }
 
 const $cdn = async () => {
@@ -135,9 +149,8 @@ export {
   /**
    * import { $functions } from "./setup.ts";
    *
-   * const functions = await $functions();
-   * const response = await functions.fetch("/?path=api/items", {
-   *   headers: {},
+   * const router = await $functions();
+   * const response = await router.fetch("/api/track", {
    *   body: JSON.stringify({}),
    *   method: "POST",
    * });

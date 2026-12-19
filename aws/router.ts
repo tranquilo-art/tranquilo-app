@@ -38,7 +38,7 @@ const accountArea = (area: string): Route => ({
   query: () => ({ area }),
 });
 
-const routes = new Map<string, Route>(
+export const routes = new Map<string, Route>(
   Object.entries({
     "GET /api/auth": accountArea("auth"),
     "POST /api/auth": accountArea("auth"),
@@ -61,7 +61,6 @@ const routes = new Map<string, Route>(
     "GET /sitemap.xml": { load: () => import("../api/sitemap.ts") },
     "GET /v/{slug}": { load: () => import("../api/v/[slug].ts") },
     "GET /s/{id}": storylinePage,
-    "GET /s/{slug}": storylinePage,
     "GET /discover": {
       load: () => import("../api/v/[slug].ts"),
       query: () => ({ slug: "discover" }),
@@ -77,22 +76,48 @@ const routes = new Map<string, Route>(
     "GET /img/{source}/{id}/{tier}": {
       load: () => import("../api/img/[source]/[id]/[tier].ts"),
     },
-    "GET /og/{slug}.png": { load: () => import("../api/og/[slug].ts") },
+    "GET /og/{slug}": { load: () => import("../api/og/[slug].ts") },
     "GET /pages/volunteer": volunteerRedirect,
     "GET /pages/volunteer.html": volunteerRedirect,
   } satisfies Record<string, Route>),
 );
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const method = req.method === "HEAD" ? "GET" : req.method;
-  const path = firstValue(req.query.path);
-  const route = routes.get(`${method} ${path}`);
+const matchers = [...routes].map(([key, route]) => {
+  const [method, template] = key.split(" ");
+  const names: string[] = [];
+  const pattern = template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    names.push(name);
+    return "([^/]+)";
+  });
+  return { method, route, names, regex: new RegExp(`^${pattern}$`) };
+});
 
-  if (!route) return res.status(404).json({ error: "Not found" });
+function resolve(method: string, pathname: string) {
+  const verb = method === "HEAD" ? "GET" : method;
+  for (const m of matchers) {
+    if (m.method !== verb) continue;
+    const hit = m.regex.exec(pathname);
+    if (hit) return { route: m.route, params: Object.fromEntries(m.names.map((n, i) => [n, hit[i + 1]])) };
+  }
+  return undefined;
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const pathname = new URL(req.url ?? "/", "https://router.invalid").pathname;
+  const hit = resolve(req.method ?? "GET", pathname);
+
+  if (!hit) return res.status(404).json({ error: "Not found" });
 
   try {
-    const mod = await route.load();
-    if (route.query) Object.assign(req.query, route.query(req));
+    const mod = await hit.route.load();
+    for (const [name, value] of Object.entries(hit.params)) {
+      if (name === "slug" && pathname.startsWith("/og/")) {
+        req.query[name] = value.replace(/\.png$/, "");
+      } else if (req.query[name] === undefined) {
+        req.query[name] = value;
+      }
+    }
+    if (hit.route.query) Object.assign(req.query, hit.route.query(req));
     return await mod.default(req, res);
   } catch (error) {
     console.error("router handler failed", error);

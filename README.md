@@ -160,8 +160,8 @@ if you cloned it before: git pull origin main && bun install
 2. Link cloudgear into the app, from the app's directory
 ```
 cd <path to tranquilo-app>
-bun run cloudgear:init
-cloudgear --help
+bun run cloudgear:init              # links the TypeScript packages
+cloudgear --help                     # the CLI is the Go binary from the cloudgear releases
 ```
 
 The `cloudgear:*` scripts in `package.json` run `bunx --no-install cloudgear`, so they MUST
@@ -205,6 +205,7 @@ the env file MUST be git-ignored; cloudgear refuses a tracked one
 
 6. Generate the config from `setup.ts`
 ```
+bun run build                       # generate reads dist/index.html
 bun run cloudgear:generate -- --project tranquilo-app
 # The generated cloudgear.prototxt and cloudgear.env.json are not committed yet: the cloudgear Go analyzer
 # cannot read every handler in api/. Keep them local until it can.
@@ -243,13 +244,18 @@ optional: `CG_DEBUG=true bun run cloudgear:apply -- --env prod --auto-approve` (
 ```
 bun run cloudgear:plan             # should now show no changes
 cat .cloudgear/endpoints.json      # deployed URLs
-curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"   # the router answers only `/` and reads the original path from `?path=`
+curl -i "https://api.<ENV_DOMAIN>/?path=/sitemap.xml"   # routes are registered per path; the router reads the concrete URL
 ```
 
 check a POST route too; through CloudFront a POST needs the x-amz-content-sha256 header
 (router.fetch("name", { method: "POST", body }) adds it)
 
 **Notes:**
+
+* Routing: the API is served by API Gateway on `api.<ENV_DOMAIN>` with one route per path (see `setup.ts`; a test keeps it equal to `aws/router.ts`). The site CDN on `web.<ENV_DOMAIN>` serves only `dist/`. Browser calls to `/api/*`, `/v/*`, `/s/*`, `/sitemap.xml`, `/og/*` and `/img/*` on the site host do not reach the API until the site host forwards them (for example an attached CloudFront origin) or the frontend calls the API host. That choice is open and MUST be made before cutover.
+* Auth: the API routes are public at the gateway (`authenticated: "none"`); every handler authenticates itself (session, webhook signature, cron bearer).
+* Store `CANONICAL_ORIGIN`, `RESEND_FROM_EMAIL` and `OPS_ALERT_EMAIL` in SSM with the other values (step 5); they are bound to the functions.
+* Cutover: turn off the Vercel crons in `vercel.json` when the EventBridge schedules go live, or every job runs twice.
 
 * Step 7: it only reads from AWS and records state, and never changes cloud resources. If you already imported, import --all skips what is in state.
 * `apply` refuses on: a missing required secret or env variable (step 5), a DNS conflict, or a cloudgear.env.json that doesn’t match the config (re-run step 6). --skip-env-check and --skip-dns-check bypass those; use them only if you know why.

@@ -25,3 +25,30 @@ describe("setup.ts schedules", () => {
     expect(setupSchedules()).toEqual(expected);
   });
 });
+
+describe("setup.ts routes", () => {
+  it("register exactly the routes the router serves", async () => {
+    const { routes } = await import("../aws/router.ts");
+    const registered = [
+      ...setup.matchAll(
+        /\.url\("(GET|POST)", "([^"]+)", "\.\/aws\/router\.ts"/g,
+      ),
+    ].map(([, method, path]) => `${method} ${path}`);
+    expect(registered.sort()).toEqual([...routes.keys()].sort());
+  });
+
+  it("bind the variables the handlers fall back on", () => {
+    for (const name of [
+      "CANONICAL_ORIGIN",
+      "RESEND_FROM_EMAIL",
+      "OPS_ALERT_EMAIL",
+    ]) {
+      expect(setup).toContain(`${name}: "${name}"`);
+    }
+  });
+
+  it("serve the site without an empty root object", () => {
+    const site = setup.slice(0, setup.indexOf("const $functions"));
+    expect(site).not.toContain("default_root_object");
+  });
+});
