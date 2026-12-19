@@ -27,11 +27,7 @@ const $functions = async () => {
   const dns = new DNS("gandi", `api.${domain}`, { zone });
   const cert = new Cert("aws", dns);
 
-  const apiRoute = {
-    include: ["./dist/index.html"],
-    request: true,
-    response: VercelResponse,
-    env: secretEnv({
+  const apiEnv = secretEnv({
       BLOB_READ_WRITE_TOKEN: "BLOB_READ_WRITE_TOKEN",
       CANONICAL_ORIGIN: "CANONICAL_ORIGIN",
       DATABASE_URL: "DATABASE_URL",
@@ -46,8 +42,7 @@ const $functions = async () => {
       SENTRY_TRACES_SAMPLE_RATE: "SENTRY_TRACES_SAMPLE_RATE",
       SUBMIT_NOTIFY_EMAIL: "SUBMIT_NOTIFY_EMAIL",
       VERCEL_ENV: "VERCEL_ENV",
-    }),
-  };
+    });
 
   const router = new FunctionRouter("aws", {
     cert,
@@ -63,27 +58,27 @@ const $functions = async () => {
       "SENTRY_DSN",
     ],
   })
-    .url("GET", "/api/auth", "./aws/router.ts", { name: "get-api-auth", ...apiRoute })
-    .url("POST", "/api/auth", "./aws/router.ts", { name: "post-api-auth", ...apiRoute })
-    .url("GET", "/api/boards", "./aws/router.ts", { name: "get-api-boards", ...apiRoute })
-    .url("POST", "/api/boards", "./aws/router.ts", { name: "post-api-boards", ...apiRoute })
-    .url("GET", "/api/items", "./aws/router.ts", { name: "get-api-items", ...apiRoute })
-    .url("GET", "/v1/items", "./aws/router.ts", { name: "get-v1-items", ...apiRoute })
-    .url("POST", "/api/submit-collection", "./aws/router.ts", { name: "post-api-submit-collection", ...apiRoute })
-    .url("POST", "/api/subscribe", "./aws/router.ts", { name: "post-api-subscribe", ...apiRoute })
-    .url("POST", "/api/track", "./aws/router.ts", { name: "post-api-track", ...apiRoute })
-    .url("POST", "/api/webhooks/resend", "./aws/router.ts", { name: "post-api-webhooks-resend", ...apiRoute })
-    .url("POST", "/api/webhooks/patreon", "./aws/router.ts", { name: "post-api-webhooks-patreon", ...apiRoute })
-    .url("GET", "/sitemap.xml", "./aws/router.ts", { name: "get-sitemap-xml", ...apiRoute })
-    .url("GET", "/v/{slug}", "./aws/router.ts", { name: "get-v-slug", ...apiRoute })
-    .url("GET", "/s/{id}", "./aws/router.ts", { name: "get-s-id", ...apiRoute })
-    .url("GET", "/discover", "./aws/router.ts", { name: "get-discover", ...apiRoute })
-    .url("GET", "/category/{slug}", "./aws/router.ts", { name: "get-category-slug", ...apiRoute })
-    .url("GET", "/shelf/{id}", "./aws/router.ts", { name: "get-shelf-id", ...apiRoute })
-    .url("GET", "/img/{source}/{id}/{tier}", "./aws/router.ts", { name: "get-img-source-id-tier", ...apiRoute })
-    .url("GET", "/og/{slug}", "./aws/router.ts", { name: "get-og-slug", ...apiRoute })
-    .url("GET", "/pages/volunteer", "./aws/router.ts", { name: "get-pages-volunteer", ...apiRoute })
-    .url("GET", "/pages/volunteer.html", "./aws/router.ts", { name: "get-pages-volunteer-html", ...apiRoute })
+    .url("GET", "/api/auth", "./aws/router.ts", { name: "get-api-auth", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/auth", "./aws/router.ts", { name: "post-api-auth", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/api/boards", "./aws/router.ts", { name: "get-api-boards", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/boards", "./aws/router.ts", { name: "post-api-boards", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/api/items", "./aws/router.ts", { name: "get-api-items", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/v1/items", "./aws/router.ts", { name: "get-v1-items", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/submit-collection", "./aws/router.ts", { name: "post-api-submit-collection", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/subscribe", "./aws/router.ts", { name: "post-api-subscribe", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/track", "./aws/router.ts", { name: "post-api-track", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/webhooks/resend", "./aws/router.ts", { name: "post-api-webhooks-resend", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/webhooks/patreon", "./aws/router.ts", { name: "post-api-webhooks-patreon", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/sitemap.xml", "./aws/router.ts", { name: "get-sitemap-xml", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/v/{slug}", "./aws/router.ts", { name: "get-v-slug", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/s/{id}", "./aws/router.ts", { name: "get-s-id", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/discover", "./aws/router.ts", { name: "get-discover", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/category/{slug}", "./aws/router.ts", { name: "get-category-slug", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/shelf/{id}", "./aws/router.ts", { name: "get-shelf-id", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/img/{source}/{id}/{tier}", "./aws/router.ts", { name: "get-img-source-id-tier", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/og/{slug}", "./aws/router.ts", { name: "get-og-slug", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/pages/volunteer", "./aws/router.ts", { name: "get-pages-volunteer", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("GET", "/pages/volunteer.html", "./aws/router.ts", { name: "get-pages-volunteer-html", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
     // cron jobs
     .url("GET", "/api/cron", "./api/cron/index.ts", {
       request: true,
