@@ -251,6 +251,10 @@ async function bookShed(writes: Promise<unknown>[]) {
 // to origin directly; lightbox falls back to the cached display blob
 // instead, since redirecting to its origin would be the heaviest
 // possible museum request.
+interface DisplayBlob {
+  url: string;
+}
+
 type ShedPlan =
   | { kind: "origin" }
   | { kind: "display"; url: string }
@@ -258,13 +262,13 @@ type ShedPlan =
 
 async function shedPlan(
   tier: ImgTier,
-  lookupDisplayBlob: () => Promise<{ url: string }>,
+  lookupDisplayBlob: () => Promise<DisplayBlob>,
 ): Promise<ShedPlan> {
   if (canShedToOrigin(tier)) {
     return { kind: "origin" };
   }
   try {
-    const blob = await lookupDisplayBlob();
+    const blob: DisplayBlob = await lookupDisplayBlob();
     return { kind: "display", url: blob.url };
   } catch (_e) {
     return { kind: "unavailable" };
