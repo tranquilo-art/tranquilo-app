@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { fromOurCdn } from "../lib/client-ip.ts";
 
 type RouteModule = {
   default: (req: VercelRequest, res: VercelResponse) => unknown;
@@ -113,6 +114,10 @@ function resolve(method: string, pathname: string): Resolved | undefined {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Only the site CDN, with its WAF, may reach these routes.
+  if (!fromOurCdn(req.headers)) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
   const pathname = new URL(req.url ?? "/", "https://router.invalid").pathname;
   const hit = resolve(req.method ?? "GET", pathname);
 
