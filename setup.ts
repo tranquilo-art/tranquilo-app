@@ -124,8 +124,6 @@ const $functions = async () => {
   ;
 
   router.listen();
-
-  return router;
 }
 
 const $cdn = async () => {
@@ -156,11 +154,7 @@ export {
   /**
    * import { $functions } from "./setup.ts";
    *
-   * const router = await $functions();
-   * const response = await router.fetch("/api/track", {
-   *   body: JSON.stringify({}),
-   *   method: "POST",
-   * });
+   * await $functions(); // registers the routes; call the API over HTTP
    */
   $functions,
 }

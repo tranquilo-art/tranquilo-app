@@ -14,7 +14,7 @@ function firstValue(value: string | string[] | undefined): string {
 }
 
 function pageSlug(prefix: string, ...params: string[]): Route["query"] {
-  return (req) => {
+  return (req: VercelRequest) => {
     const value = params
       .map((name) => firstValue(req.query[name]))
       .find(Boolean);
@@ -29,7 +29,8 @@ const storylinePage: Route = {
 
 const volunteerRedirect: Route = {
   load: async () => ({
-    default: (_req, res) => res.redirect(307, "/pages/get-involved.html"),
+    default: (_req: VercelRequest, res: VercelResponse) =>
+      res.redirect(307, "/pages/get-involved.html"),
   }),
 };
 
@@ -82,7 +83,16 @@ export const routes = new Map<string, Route>(
   } satisfies Record<string, Route>),
 );
 
-const matchers = [...routes].map(([key, route]) => {
+type Matcher = {
+  method: string;
+  route: Route;
+  names: string[];
+  regex: RegExp;
+};
+
+type Resolved = { route: Route; params: Record<string, string> };
+
+const matchers: Matcher[] = [...routes].map(([key, route]): Matcher => {
   const [method, template] = key.split(" ");
   const names: string[] = [];
   const pattern = template.replace(/\{(\w+)\}/g, (_, name: string) => {
@@ -92,7 +102,7 @@ const matchers = [...routes].map(([key, route]) => {
   return { method, route, names, regex: new RegExp(`^${pattern}$`) };
 });
 
-function resolve(method: string, pathname: string) {
+function resolve(method: string, pathname: string): Resolved | undefined {
   const verb = method === "HEAD" ? "GET" : method;
   for (const m of matchers) {
     if (m.method !== verb) continue;
@@ -109,7 +119,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!hit) return res.status(404).json({ error: "Not found" });
 
   try {
-    const mod = await hit.route.load();
+    const mod: RouteModule = await hit.route.load();
     for (const [name, value] of Object.entries(hit.params)) {
       if (name === "slug" && pathname.startsWith("/og/")) {
         req.query[name] = value.replace(/\.png$/, "");
