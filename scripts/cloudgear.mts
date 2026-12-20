@@ -89,9 +89,8 @@ export function assertAccount(cfg: CloudgearEnv): void {
   }
 }
 
-export function bootstrapState(cfg: CloudgearEnv): void {
-  const bucket = cfg.stateBucket;
-  const exists = spawnSync(
+function ownedBucket(cfg: CloudgearEnv, bucket: string): boolean {
+  const result = spawnSync(
     "aws",
     [
       "--profile",
@@ -102,10 +101,25 @@ export function bootstrapState(cfg: CloudgearEnv): void {
       "head-bucket",
       "--bucket",
       bucket,
+      "--expected-bucket-owner",
+      cfg.accountId,
     ],
     { encoding: "utf8" },
   );
-  if (exists.status === 0) {
+  return result.status === 0;
+}
+
+export function assertOwnedBucket(cfg: CloudgearEnv, bucket: string): void {
+  if (!ownedBucket(cfg, bucket)) {
+    throw new Error(
+      `Bucket ${bucket} is missing or not owned by account ${cfg.accountId}`,
+    );
+  }
+}
+
+export function bootstrapState(cfg: CloudgearEnv): void {
+  const bucket = cfg.stateBucket;
+  if (ownedBucket(cfg, bucket)) {
     console.log(`State bucket ${bucket} already exists`);
     return;
   }
@@ -114,19 +128,18 @@ export function bootstrapState(cfg: CloudgearEnv): void {
       ? []
       : ["--create-bucket-configuration", `LocationConstraint=${cfg.region}`];
   aws(cfg, ["s3api", "create-bucket", "--bucket", bucket, ...location]);
+  const owned = ["--bucket", bucket, "--expected-bucket-owner", cfg.accountId];
   aws(cfg, [
     "s3api",
     "put-bucket-versioning",
-    "--bucket",
-    bucket,
+    ...owned,
     "--versioning-configuration",
     "Status=Enabled",
   ]);
   aws(cfg, [
     "s3api",
     "put-bucket-encryption",
-    "--bucket",
-    bucket,
+    ...owned,
     "--server-side-encryption-configuration",
     JSON.stringify({
       Rules: [
@@ -137,8 +150,7 @@ export function bootstrapState(cfg: CloudgearEnv): void {
   aws(cfg, [
     "s3api",
     "put-public-access-block",
-    "--bucket",
-    bucket,
+    ...owned,
     "--public-access-block-configuration",
     "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true",
   ]);
@@ -146,6 +158,7 @@ export function bootstrapState(cfg: CloudgearEnv): void {
 }
 
 export function deploySite(cfg: CloudgearEnv): void {
+  assertOwnedBucket(cfg, `web.${cfg.domain}`);
   const target = `s3://web.${cfg.domain}`;
   const immutable = "public, max-age=31536000, immutable";
   aws(cfg, [
@@ -208,6 +221,16 @@ function main(argv: string[]): number {
   } catch (error) {
     console.error((error as Error).message);
     return 1;
+  }
+  if (command !== "generate") {
+    try {
+      assertOwnedBucket(cfg, cfg.stateBucket);
+    } catch (error) {
+      console.error(
+        `${(error as Error).message}; run cloudgear:state:bootstrap first`,
+      );
+      return 1;
+    }
   }
   const child = spawnSync("bunx", ["--no-install", "cloudgear", ...argv], {
     stdio: "inherit",
