@@ -118,7 +118,9 @@ async function fetchAllRows(opts?: FetchAllRowsOptions) {
   const PoolCtor =
     options.PoolCtor ||
     (Pool as unknown as NonNullable<FetchAllRowsOptions["PoolCtor"]>);
-  const pool = new PoolCtor({ connectionString: process.env.DATABASE_URL });
+  const pool: PoolLike = new PoolCtor({
+    connectionString: process.env.DATABASE_URL,
+  });
   try {
     const client = await pool.connect();
     try {
