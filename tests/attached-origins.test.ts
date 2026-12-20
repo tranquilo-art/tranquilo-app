@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   attachApiOrigin,
+  envRef,
   SITE_API_PATTERNS,
 } from "../scripts/attachedOrigins.mts";
 
@@ -34,7 +35,7 @@ describe("attachApiOrigin", () => {
   });
 
   it("keeps every host an env reference", () => {
-    expect(out).toContain("api.${ENV_DOMAIN}");
+    expect(out).toContain(`api.${envRef("ENV_DOMAIN")}`);
     expect(out).not.toMatch(/api\.[a-z0-9-]+\.(com|art|org|net)/);
   });
 
@@ -62,7 +63,7 @@ describe("attachApiOrigin", () => {
 
   it("sends the origin secret as a reference, never a value", () => {
     expect(out).toContain("x-origin-secret");
-    expect(out).toContain("${ORIGIN_SECRET}");
+    expect(out).toContain(envRef("ORIGIN_SECRET"));
   });
 
   it("refuses a config without the site CDN first", () => {

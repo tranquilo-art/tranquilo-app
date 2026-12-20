@@ -28,15 +28,19 @@ export const SITE_API_PATTERNS = [
 
 const quote = (text: string) => JSON.stringify(text);
 
+/** Cloudgear env reference, replaced from the shell on deploy. */
+export const envRef = (name: string) => `\${${name}}`;
+const DOMAIN = envRef("ENV_DOMAIN");
+
 export function attachedApiOrigin(patterns: readonly string[]): string {
   const origin = {
     Id: API_ORIGIN_ID,
-    DomainName: "api.${ENV_DOMAIN}",
+    DomainName: `api.${DOMAIN}`,
     OriginPath: "",
     CustomHeaders: {
       Quantity: 1,
       Items: [
-        { HeaderName: "x-origin-secret", HeaderValue: "${ORIGIN_SECRET}" },
+        { HeaderName: "x-origin-secret", HeaderValue: envRef("ORIGIN_SECRET") },
       ],
     },
     CustomOriginConfig: {
@@ -78,10 +82,8 @@ export function attachApiOrigin(
   let end = start + 1;
   while (end < lines.length && lines[end] !== "}") end++;
   const block = lines.slice(start, end);
-  if (!block.includes('  domain: "web.${ENV_DOMAIN}"')) {
-    throw new Error(
-      "the first cdn block is not the site CDN (web.${ENV_DOMAIN})",
-    );
+  if (!block.includes(`  domain: "web.${DOMAIN}"`)) {
+    throw new Error(`the first cdn block is not the site CDN (web.${DOMAIN})`);
   }
   let from = end;
   let to = end;

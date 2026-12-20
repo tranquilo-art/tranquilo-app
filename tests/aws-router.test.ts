@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const seen = vi.hoisted(() => ({
   calls: [] as { file: string; query: Record<string, unknown> }[],
@@ -48,13 +48,21 @@ function response() {
   return res;
 }
 
+const ORIGIN_SECRET = "cdn-secret";
+
 async function call(
   method: string,
   path: string,
   query: Record<string, string> = {},
+  headers: Record<string, string> = { "x-origin-secret": ORIGIN_SECRET },
 ) {
   const url = `https://api.invalid${path}`;
-  const req = { method, url, query: { ...query } } as unknown as VercelRequest;
+  const req = {
+    method,
+    url,
+    query: { ...query },
+    headers,
+  } as unknown as VercelRequest;
   const res = response();
   await handler(req, res as unknown as VercelResponse);
   return res;
@@ -62,6 +70,39 @@ async function call(
 
 beforeEach(() => {
   seen.calls.length = 0;
+  process.env.ORIGIN_SECRET = ORIGIN_SECRET;
+});
+
+afterEach(() => {
+  delete process.env.ORIGIN_SECRET;
+});
+
+describe("aws/router origin check", () => {
+  it("refuses a request without the CDN's origin secret", async () => {
+    const res = await call("GET", "/api/items", {}, {});
+    expect(res.code).toBe(403);
+    expect(seen.calls).toHaveLength(0);
+  });
+
+  it("refuses a wrong origin secret", async () => {
+    const res = await call(
+      "GET",
+      "/api/items",
+      {},
+      {
+        "x-origin-secret": "wrong-secret",
+      },
+    );
+    expect(res.code).toBe(403);
+    expect(seen.calls).toHaveLength(0);
+  });
+
+  it("refuses everything when ORIGIN_SECRET is unset", async () => {
+    delete process.env.ORIGIN_SECRET;
+    const res = await call("GET", "/api/items");
+    expect(res.code).toBe(403);
+    expect(seen.calls).toHaveLength(0);
+  });
 });
 
 describe("aws/router routing", () => {
@@ -156,6 +197,15 @@ describe("aws/router path parameters", () => {
     expect(seen.calls[0]).toEqual({
       file: "img",
       query: { source: "met", id: "123", tier: "thumb" },
+    });
+  });
+
+  it("lets the path win over a query parameter of the same name", async () => {
+    await call("GET", "/img/met/123/thumb", { source: "other", tier: "full" });
+    expect(seen.calls[0].query).toMatchObject({
+      source: "met",
+      id: "123",
+      tier: "thumb",
     });
   });
 

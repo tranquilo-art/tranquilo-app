@@ -1,7 +1,7 @@
 // The one place a request's client IP is derived, for every rate limiter.
 // IPv6 clients are keyed by their /64 prefix.
 
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
 type HeaderValue = string | string[] | undefined;
@@ -19,12 +19,17 @@ function runtime(): Runtime {
   return "other";
 }
 
-function fromOurCdn(headers: Record<string, HeaderValue> | undefined): boolean {
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
+}
+
+export function fromOurCdn(
+  headers: Record<string, HeaderValue> | undefined,
+): boolean {
   const secret = process.env.ORIGIN_SECRET;
   if (!secret) return false;
-  const sent = Buffer.from(headerValue(headers?.["x-origin-secret"]));
-  const expected = Buffer.from(secret);
-  return sent.length === expected.length && timingSafeEqual(sent, expected);
+  const sent = headerValue(headers?.["x-origin-secret"]);
+  return timingSafeEqual(digest(sent), digest(secret));
 }
 
 function headerValue(value: HeaderValue): string {
