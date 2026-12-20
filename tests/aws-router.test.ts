@@ -159,6 +159,15 @@ describe("aws/router path parameters", () => {
     });
   });
 
+  it("lets the path win over a query parameter of the same name", async () => {
+    await call("GET", "/img/met/123/thumb", { source: "other", tier: "full" });
+    expect(seen.calls[0].query).toMatchObject({
+      source: "met",
+      id: "123",
+      tier: "thumb",
+    });
+  });
+
   it("strips .png from the og slug", async () => {
     await call("GET", "/og/hello.png");
     expect(seen.calls[0].query.slug).toBe("hello");
