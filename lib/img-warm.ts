@@ -133,10 +133,12 @@ export function sourcesToWarm(requested?: string | null) {
   return [requested];
 }
 
+interface HostRate {
+  refill_per_sec?: number | string | null;
+}
+
 // The host's own sanctioned rate, never faster than the floor.
-export function intervalMsFor(
-  hostRow?: Partial<Pick<HostFetchRow, "refill_per_sec">> | null,
-) {
+export function intervalMsFor(hostRow?: HostRate | null) {
   const rate = hostRow && Number(hostRow.refill_per_sec);
   if (!rate || !Number.isFinite(rate) || rate <= 0) return DEFAULT_INTERVAL_MS;
   return Math.max(MIN_INTERVAL_MS, Math.round(1000 / rate));
@@ -156,10 +158,15 @@ export function needsWarming(entry?: { object_key?: string | null } | null) {
   return !entry?.object_key;
 }
 
+interface OriginItem {
+  img?: string | null;
+  full_img?: string | null;
+}
+
 // Mirrors api/items.ts's own choice, so the object lands on the key the
 // visitor's URL will ask for.
 export function originFor(
-  item: Partial<Pick<ColdItemRow, "img" | "full_img">> | null | undefined,
+  item: OriginItem | null | undefined,
   tier: string,
 ): string | null {
   if (!item) return null;
