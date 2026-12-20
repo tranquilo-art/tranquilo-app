@@ -33,6 +33,11 @@ interface TransformOutput {
   contentType?: string;
 }
 
+interface MaybeTransformOutput {
+  buf?: Buffer;
+  contentType?: string;
+}
+
 export interface WarmDeps {
   proxy: {
     transformForTier(
@@ -111,7 +116,11 @@ export function makeBreaker() {
 // whole object; an unrecognised shape now throws rather than falling through.
 export function bufferFrom(out: unknown): Buffer {
   if (Buffer.isBuffer(out)) return out;
-  const buf = (out as Partial<TransformOutput> | null | undefined)?.buf;
+  const maybe: MaybeTransformOutput | null | undefined = out as
+    | MaybeTransformOutput
+    | null
+    | undefined;
+  const buf = maybe?.buf;
   if (Buffer.isBuffer(buf)) return buf;
   throw new Error(
     "transform returned no buffer -- expected { buf, contentType }",
