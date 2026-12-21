@@ -9,7 +9,7 @@
 // localStorage key set (a team member's own browser) skips sending
 // entirely, to both destinations.
 import posthog from "../analytics/posthog";
-import { apiFetch } from "../lib/apiFetch.ts";
+import { callApi } from "../lib/callApi.ts";
 
 export class Analytics {
   // A nonce regenerated per page load, attached only to image-failure
@@ -32,7 +32,7 @@ export class Analytics {
     // comment: "measurement must never sit upstream of the thing it measures."
     try {
       if (localStorage.getItem(this.internalTrafficKey)) return;
-      apiFetch("/api/track", {
+      callApi("/api/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event_name: name, props: props || {} }),

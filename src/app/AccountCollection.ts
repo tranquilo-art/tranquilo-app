@@ -2,7 +2,7 @@
 // so the save button stays synchronous. A toggle applies at once and is
 // undone if the server refuses it.
 
-import { apiFetch } from "../lib/apiFetch.ts";
+import { callApi } from "../lib/callApi.ts";
 import type { CollectionStore } from "./CollectionStore";
 
 type ItemRef = { source?: string; id: string | number };
@@ -15,7 +15,7 @@ interface Board {
 }
 
 async function boardsPost(action: string, body: unknown): Promise<Response> {
-  return apiFetch(`/api/boards?action=${action}`, {
+  return callApi(`/api/boards?action=${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

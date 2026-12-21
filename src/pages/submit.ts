@@ -12,7 +12,7 @@ import {
   setFieldError,
 } from "../utils/formValidation";
 import "../analytics/cloudflareBeacon";
-import { apiFetch } from "../lib/apiFetch.ts";
+import { callApi } from "../lib/callApi.ts";
 
 const form = document.getElementById("submitForm") as HTMLFormElement;
 const licenseType = document.getElementById("licenseType") as HTMLSelectElement;
@@ -132,7 +132,7 @@ form.addEventListener("submit", (e) => {
 
   const newsletterOptIn = payload.newsletterOptIn;
 
-  apiFetch("/api/submit-collection", {
+  callApi("/api/submit-collection", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -146,7 +146,7 @@ form.addEventListener("submit", (e) => {
       // Best-effort, not blocking: the submission above already
       // succeeded, so a failure here just doesn't add them to the list.
       if (newsletterOptIn) {
-        apiFetch("/api/subscribe", {
+        callApi("/api/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

@@ -4,7 +4,7 @@ type Api = Awaited<ReturnType<typeof $api>>;
 
 let api: Promise<Api> | undefined;
 
-export async function apiFetch(
+export async function callApi(
   pathWithQuery: string,
   init?: RequestInit,
 ): Promise<Response> {
