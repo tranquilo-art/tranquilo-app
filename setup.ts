@@ -123,7 +123,7 @@ const $functions = async () => {
     })
   ;
 
-  const cdn = new CDN("aws", cert, { webAcl: true, router, methodRouting: "function" });
+  const cdn = new CDN("aws", cert, { webAcl: true, router });
   await cdn.url();
 
   return cdn;
