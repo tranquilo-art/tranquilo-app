@@ -3,7 +3,7 @@ description: Clone the pinned cloudgear commit and link its packages into node_m
 inputs:
   sha:
     description: Pinned cloudgear commit; bump deliberately
-    default: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
+    default: d7710d247b3b51d60f91d96f27670e1fe28a0fbc
 runs:
   using: composite
   steps:
