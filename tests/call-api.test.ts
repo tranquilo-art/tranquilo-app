@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const seen: { url: string; init?: RequestInit }[] = [];
 const state = { failures: 0, calls: 0 };
@@ -23,9 +23,13 @@ vi.mock("../setup.ts", () => ({
   },
 }));
 
-import { callApi, warmApi } from "../src/lib/callApi";
+import { callApi } from "../src/lib/callApi";
 
 describe("callApi", () => {
+  afterEach(() => {
+    state.failures = 0;
+  });
+
   it("retries setup after a failure instead of caching it", async () => {
     state.failures = 1;
     await expect(callApi("/api/items")).rejects.toThrow("setup failed");
