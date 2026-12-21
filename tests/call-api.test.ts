@@ -22,7 +22,7 @@ vi.mock("../setup.ts", () => ({
   },
 }));
 
-import { callApi } from "../src/lib/callApi";
+import { callApi, warmApi } from "../src/lib/callApi";
 
 describe("callApi", () => {
   it("retries setup after a failure instead of caching it", async () => {
@@ -36,5 +36,20 @@ describe("callApi", () => {
     await callApi("/api/items?a=1&a=2&q=x%2Fy", { method: "POST" });
     expect(seen[0].url).toBe("/api/items?a=1&a=2&q=x%2Fy");
     expect(seen[0].init?.method).toBe("POST");
+  });
+
+  it("reuses the client started by warmApi", async () => {
+    state.failures = 0;
+    warmApi();
+    await expect(callApi("/api/items")).resolves.toBeInstanceOf(Response);
+  });
+
+  it("does not cache a failed warm-up", async () => {
+    vi.resetModules();
+    state.failures = 1;
+    const fresh = await import("../src/lib/callApi");
+    fresh.warmApi();
+    await expect(fresh.callApi("/api/items")).rejects.toThrow("setup failed");
+    await expect(fresh.callApi("/api/items")).resolves.toBeInstanceOf(Response);
   });
 });
