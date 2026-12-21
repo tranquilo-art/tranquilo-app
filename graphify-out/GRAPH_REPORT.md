@@ -1,7 +1,7 @@
 # Graph Report - tranquilo-app  (2026-12-21)
 
 ## Corpus Check
-- 702 files · ~1,548,068 words
+- 702 files · ~1,548,082 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 7, .toml 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b1221ad`
+- Built from commit: `5f1897a3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -231,12 +231,12 @@
   docs/user-facing-ui-string-inventory.md → src/i18n/index.ts
 - `1. Search panel and search results` --references--> `TranquiloSearchBar`  [INFERRED]
   docs/user-facing-ui-string-inventory.md → src/components/TranquiloSearchBar.ts
-- `ensureDialog()` --indirect_call--> `dialog()`  [INFERRED]
-  src/components/TranquiloNewsletterModal.ts → tests/e2e/support-strip.spec.mts
-- `ensureDialog()` --indirect_call--> `dialog()`  [INFERRED]
-  src/components/TranquiloAccountModal.ts → tests/e2e/support-strip.spec.mts
 - `PLACEHOLDER` --calls--> `isRealArtist()`  [EXTRACTED]
   tests/e2e/feed-artist-link.spec.mts → src/logic/logic.ts
+- `ensureDialog()` --indirect_call--> `dialog()`  [INFERRED]
+  src/components/TranquiloAccountModal.ts → tests/e2e/support-strip.spec.mts
+- `signedInCookie()` --calls--> `startSession()`  [EXTRACTED]
+  tests/boards-api.test.ts → lib/auth.ts
 
 ## Import Cycles
 - None detected.
@@ -960,16 +960,16 @@ Nodes (3): StorylineTier, Narrative, Structural
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `SearchControllerHost`, `items-rate-limit.ts`, `ItemsApiClient.ts`, `ref_node_path`, `TranquiloStorylineMode`, `db-backup.ts`, `print-quote-api.ts`, `wikidata-client.ts`, `auth.ts`, `api-keys.ts`, `ref_node_url`, `CollectionStore`, `[tier].ts`, `ref_node_fs`, `logic.ts`, `lib/patreon.ts`, `i18n/index.ts`, `items.ts`, `vocabulary-labels.ts`, `package.json`, `translation_coverage.mts`, `items-abuse-alert.test.ts`, `boards-api.ts`, `img-object-key.ts`, `t`, `reportError`, `community-partial.mts`, `app.ts`, `verify_feed_fixtures.mts`, `translations.ts`, `posthog.ts`, `health-check.ts`, `check_vibe_tag_batch.mts`, `callApi`, `img-fetch-guard.ts`, `cloudgear.mts`, `ItemsApiClient`, `FilterState`, `master-dims.ts`, `warm-image-cache.test.ts`, `accountAuth.ts`, `sitemap.ts`, `router.ts`, `items-sql.ts`, `lib/shelves.ts`, `vite.config.mts`, `submit-collection.ts`, `TranquiloTopbar.ts`, `backfill_artist_raw.mts`, `vercel-deployment-cleanup.ts`, `tea-voice-check.ts`, `profile_item_fill_rates.mts`, `og-slug-image-fetch-headers.test.ts`, `img-s3.ts`, `img-store.ts`, `i18n-completeness.test.ts`, `category-pages.ts`, `subscribe.ts`, `artist-canonical.ts`, `generate-config.mts`, `base-template.mts`, `items-caller-errors.test.ts`, `ArtworkViewTracker`, `sourceLinks.ts`, `ShareService`, `captured-facts.ts`, `client-ip.ts`, `Sql`, `OverlayHistoryManager`, `filterUrl.ts`, `img-admission.ts`, `img-visitor-rate-limit.ts`, `ulan-extract.ts`, `translation-coverage-api.test.ts`, `artist-profiles.ts`, `errorState.ts`, `ScrollTelemetry`, `share-links.test.ts`, `term-translations-api.test.ts`, `caption-basic.ts`, `subscribe-unsubscribed.test.ts`, `print-region.test.ts`, `safeHttpUrl`, `feed-shuffle-order.test.ts`, `most-viewed.ts`, `ScrollDepthTracker`, `@vercel/node`, `blob-ops.ts`, `signup-alerts.test.ts`, `request-origin.ts`, `source-health.ts`, `lint-baseline.mts`, `introSlides.ts`, `robots.test.ts`, `search-locale-api.test.ts`, `img-origin-fetch.test.ts`, `gelato-quote.ts`, `institution-names.ts`, `img-origin-failures.test.ts`, `cron-sentry-flush.test.ts`, `backup-restore-fidelity.test.ts`, `caption-basic-api.test.ts`, `items-listing.test.ts`, `facetClauses`, `items-detail-shape.test.ts`, `items-edge-cache.test.ts`, `live-sources.test.ts`, `search-locale-refresh.test.ts`, `items-updated-at.test.ts`, `backup-verify-readback.test.ts`, `img-cdn-hit-cache.test.ts`, `set-of-works-chip.test.ts`, `write-endpoints-guard.test.ts`, `category-pages.ts`, `items-manifest-columns.test.ts`, `fakeRes`, `restore-drill-reminder.test.ts`, `discover-share-page.test.ts`, `slug-page-query-params.test.ts`, `cron-dispatcher.test.ts`?**
-  _High betweenness centrality (0.313) - this node is a cross-community bridge._
+  _High betweenness centrality (0.319) - this node is a cross-community bridge._
 - **What connects `Narrative`, `Structural`, `Hero` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SearchControllerHost` be split into smaller, more focused modules?**
   _Cohesion score 0.06784260515603799 - nodes in this community are weakly interconnected._
 - **Why does `Item` connect `Item` to `Item`, `TranquiloShelvesMode.ts`, `ItemsApiClient.ts`, `TranquiloStorylineMode`, `logic.ts`, `vitest`, `createSlideBuilder`, `t`, `escapeHtml`, `app.ts`, `verify_feed_fixtures.mts`, `TranquiloLightbox`, `sourceLinks.ts`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `Item` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
-- **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `ItemsApiClient` connect `ItemsApiClient` to `ItemsApiClient.ts`, `.start`, `app.ts`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `items-rate-limit.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06748911465892599 - nodes in this community are weakly interconnected._

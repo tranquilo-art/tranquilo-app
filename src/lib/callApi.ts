@@ -9,13 +9,16 @@ export async function callApi(
   init?: RequestInit,
 ): Promise<Response> {
   api ??= $api();
-  const client = await api;
+  let client: Api;
+  try {
+    client = await api;
+  } catch (error) {
+    api = undefined;
+    throw error;
+  }
   const url = new URL(pathWithQuery, "https://placeholder.invalid");
   return client.fetch(
-    client.resolver.urlFor({
-      path: url.pathname,
-      query: Object.fromEntries(url.searchParams),
-    }),
+    client.resolver.urlFor({ path: url.pathname, query: url.searchParams }),
     init,
   );
 }
