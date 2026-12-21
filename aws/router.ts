@@ -56,10 +56,6 @@ export const routes = new Map<string, Route>(
     },
     "POST /api/subscribe": { load: () => import("../api/subscribe.ts") },
     "POST /api/track": { load: () => import("../api/track.ts") },
-    "POST /api/webhooks/resend": { load: () => import("../api/webhooks/resend.ts") },
-    "POST /api/webhooks/patreon": {
-      load: () => import("../api/webhooks/patreon.ts"),
-    },
     "GET /sitemap.xml": { load: () => import("../api/sitemap.ts") },
     "GET /v/{slug}": { load: () => import("../api/v/[slug].ts") },
     "GET /s/{id}": storylinePage,

@@ -94,14 +94,15 @@ function normalize(raw: string, alwaysHasPort = false): string | null {
     .join(":")}::/64`;
 }
 
-function lastForwardedHop(forwarded: HeaderValue): string | null {
+function forwardedHop(forwarded: HeaderValue, fromEnd: number): string | null {
   const hops = (
     Array.isArray(forwarded) ? forwarded.join(",") : (forwarded ?? "")
   )
     .split(",")
     .map((hop) => hop.trim())
     .filter(Boolean);
-  return hops.length ? normalize(hops[hops.length - 1]) : null;
+  const hop = hops[hops.length - fromEnd] ?? hops[hops.length - 1];
+  return hop ? normalize(hop) : null;
 }
 
 export function clientIp(
@@ -110,13 +111,6 @@ export function clientIp(
   const headers = req?.headers;
   const where = runtime();
 
-  if (where === "aws" && fromOurCdn(headers)) {
-    const viewer = normalize(
-      headerValue(headers?.["cloudfront-viewer-address"]),
-      true,
-    );
-    if (viewer) return viewer;
-  }
   if (where === "vercel") {
     for (const name of ["x-vercel-forwarded-for", "x-real-ip"]) {
       const value = headerValue(headers?.[name]);
@@ -125,7 +119,12 @@ export function clientIp(
     }
   }
 
-  const forwarded = lastForwardedHop(headers?.["x-forwarded-for"]);
+  // Site CDN adds a hop: client is second to last.
+  const behindSiteCdn = where === "aws" && fromOurCdn(headers);
+  const forwarded = forwardedHop(
+    headers?.["x-forwarded-for"],
+    behindSiteCdn ? 2 : 1,
+  );
   if (forwarded) return forwarded;
 
   const socketAddress = req?.socket?.remoteAddress;

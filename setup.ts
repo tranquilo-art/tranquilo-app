@@ -9,7 +9,7 @@ const domain = env`ENV_DOMAIN`;
 const zone = env`ENV_ZONE`;
 const region = env`AWS_REGION`;
 
-{ // web
+const $web = async () => {
   const dns = new DNS("gandi", `web.${domain}`, { zone });
   const cert = new Cert("aws", dns);
   const bucket = new BlobStore("aws", `s3://web.${domain}`);
@@ -19,9 +19,11 @@ const region = env`AWS_REGION`;
     { webAcl: true, bucket }
   );
   await cdn.url();
-}
 
-const $functions = async () => {
+  return cdn;
+};
+
+const $api = async () => {
   const secrets = new SecretStore("aws", { service: "ssm" });
   const secretEnv = secrets.path(env`ENV_SSM_PATH`);
   const dns = new DNS("gandi", `api.${domain}`, { zone });
@@ -52,8 +54,7 @@ const $functions = async () => {
     });
 
   const router = new FunctionRouter("aws", {
-    cert,
-    authenticated: "none",
+    authenticated: "iam",
     mode: "remote",
     region,
     optionalEnv: [
@@ -74,8 +75,8 @@ const $functions = async () => {
     .url("POST", "/api/submit-collection", "./aws/router.ts", { name: "post-api-submit-collection", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
     .url("POST", "/api/subscribe", "./aws/router.ts", { name: "post-api-subscribe", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
     .url("POST", "/api/track", "./aws/router.ts", { name: "post-api-track", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
-    .url("POST", "/api/webhooks/resend", "./aws/router.ts", { name: "post-api-webhooks-resend", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
-    .url("POST", "/api/webhooks/patreon", "./aws/router.ts", { name: "post-api-webhooks-patreon", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/webhooks/resend", "./aws/webhooks.ts", { name: "post-api-webhooks-resend", authenticated: "none", request: true, response: VercelResponse, env: apiEnv })
+    .url("POST", "/api/webhooks/patreon", "./aws/webhooks.ts", { name: "post-api-webhooks-patreon", authenticated: "none", request: true, response: VercelResponse, env: apiEnv })
     .url("GET", "/sitemap.xml", "./aws/router.ts", { name: "get-sitemap-xml", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
     .url("GET", "/v/{slug}", "./aws/router.ts", { name: "get-v-slug", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
     .url("GET", "/s/{id}", "./aws/router.ts", { name: "get-s-id", include: ["./dist/index.html"], request: true, response: VercelResponse, env: apiEnv })
@@ -124,8 +125,11 @@ const $functions = async () => {
     })
   ;
 
-  router.listen();
-}
+  const cdn = new CDN("aws", cert, { webAcl: true, router });
+  await cdn.url();
+
+  return cdn;
+};
 
 const $cdn = async () => {
   const dns = new DNS("gandi", `cdn.prod.${domain}`, { zone });
@@ -153,9 +157,12 @@ export {
   $cdn,
 
   /**
-   * import { $functions } from "./setup.ts";
+   * import { $api } from "./setup.ts";
    *
-   * await $functions(); // registers the routes; call the API over HTTP
+   * const api = await $api();
+   * await api.fetch(api.resolver.urlFor({ path: "/api/items" }));
    */
-  $functions,
+  $api,
+
+  $web,
 }

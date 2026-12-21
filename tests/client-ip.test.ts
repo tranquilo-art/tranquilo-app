@@ -48,46 +48,57 @@ describe("clientIp on AWS", () => {
     ).toBe("203.0.113.9");
   });
 
-  it("prefers CloudFront-Viewer-Address over a spoofed x-forwarded-for", () => {
+  it("ignores CloudFront-Viewer-Address even with the origin secret", () => {
     expect(
       clientIp({
         headers: {
           "x-origin-secret": "cdn-secret",
           "cloudfront-viewer-address": "198.51.100.4:41234",
-          "x-forwarded-for": "1.2.3.4, 198.51.100.4",
+          "x-forwarded-for": "203.0.113.9, 198.51.100.4",
         },
       }),
-    ).toBe("198.51.100.4");
+    ).toBe("203.0.113.9");
   });
 
-  it("strips the port from an unbracketed IPv6 viewer address", () => {
+  it("takes the hop before the site CDN edge when only the secret is trusted", () => {
     expect(
       clientIp({
         headers: {
           "x-origin-secret": "cdn-secret",
-          "cloudfront-viewer-address": "2001:db8::1:51234",
+          "x-forwarded-for": "9.9.9.9, 203.0.113.9, 198.51.100.4",
+        },
+      }),
+    ).toBe("203.0.113.9");
+  });
+
+  it("falls back to the only hop behind the site CDN", () => {
+    expect(
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "x-forwarded-for": "203.0.113.9",
+        },
+      }),
+    ).toBe("203.0.113.9");
+  });
+
+  it("strips the port from a bracketed IPv6 hop", () => {
+    expect(
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "x-forwarded-for": "[2001:db8::1]:51234, 198.51.100.4",
         },
       }),
     ).toBe("2001:db8:0:0::/64");
   });
 
-  it("strips the port from a bracketed IPv6 viewer address", () => {
+  it("maps an IPv4-mapped IPv6 hop to IPv4", () => {
     expect(
       clientIp({
         headers: {
           "x-origin-secret": "cdn-secret",
-          "cloudfront-viewer-address": "[2001:db8::1]:51234",
-        },
-      }),
-    ).toBe("2001:db8:0:0::/64");
-  });
-
-  it("maps an IPv4-mapped IPv6 viewer address to IPv4", () => {
-    expect(
-      clientIp({
-        headers: {
-          "x-origin-secret": "cdn-secret",
-          "cloudfront-viewer-address": "::ffff:1.2.3.4:443",
+          "x-forwarded-for": "::ffff:1.2.3.4, 198.51.100.4",
         },
       }),
     ).toBe("1.2.3.4");
@@ -98,15 +109,11 @@ describe("clientIp on AWS", () => {
       clientIp({
         headers: {
           "x-origin-secret": "cdn-secret",
-          "cloudfront-viewer-address": addr,
+          "x-forwarded-for": `${addr}, 198.51.100.4`,
         },
       });
-    expect(key("2001:db8:1:2:aaaa::1:40000")).toBe(
-      key(
-        "2001:db8:1:2:bbbb:cccc:dddd:1:40001".replace(":1:40001", ":9:40001"),
-      ),
-    );
-    expect(key("2001:db8:1:3::1:40000")).not.toBe(key("2001:db8:1:2::1:40000"));
+    expect(key("2001:db8:1:2:aaaa::1")).toBe(key("2001:db8:1:2:bbbb::9"));
+    expect(key("2001:db8:1:3::1")).not.toBe(key("2001:db8:1:2::1"));
   });
 
   it("falls through to the next source on garbage", () => {
@@ -114,11 +121,10 @@ describe("clientIp on AWS", () => {
       clientIp({
         headers: {
           "x-origin-secret": "cdn-secret",
-          "cloudfront-viewer-address": "not-an-ip:80",
-          "x-forwarded-for": "1.2.3.4, 203.0.113.7",
+          "x-forwarded-for": "garbage, 203.0.113.7",
         },
       }),
-    ).toBe("203.0.113.7");
+    ).toBe(null);
     expect(
       clientIp({
         headers: { "x-forwarded-for": "1.2.3.4, garbage" },
