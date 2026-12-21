@@ -69,14 +69,10 @@ jobs:
             | bun scripts/ticket-refs.mts --label "commit messages" || status=1
           exit $status
       # Pinned cloudgear commit; bump deliberately.
-      - name: Fetch cloudgear for setup.ts types
-        env:
-          CLOUDGEAR_SHA: c0ac94512bc4b7c771898af332bea5d3c2e2b78a
-        run: |
-          git clone https://github.com/elaous/cloudgear "$RUNNER_TEMP/cloudgear"
-          git -C "$RUNNER_TEMP/cloudgear" checkout "$CLOUDGEAR_SHA"
-          cd "$RUNNER_TEMP/cloudgear"
-          bun install --frozen-lockfile --ignore-scripts
+      - name: Fetch cloudgear
+        uses: ./.github/actions/cloudgear
+        with:
+          sha: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
       # cloudgear sources need a non-DOM lib; check setup.ts separately.
       - name: typecheck
         run: |
@@ -144,6 +140,10 @@ jobs:
         with:
           bun-version: "1.3.11"
       - run: bun install --frozen-lockfile
+      - name: Fetch cloudgear
+        uses: ./.github/actions/cloudgear
+        with:
+          sha: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
       - run: bunx playwright install --with-deps chromium
       - run: bun run build
       - run: bunx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
