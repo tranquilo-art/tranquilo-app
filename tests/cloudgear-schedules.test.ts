@@ -37,6 +37,28 @@ describe("setup.ts routes", () => {
     expect(registered.sort()).toEqual([...routes.keys()].sort());
   });
 
+  it("register the webhooks on their own unsigned function", () => {
+    const hooks = [
+      ...setup.matchAll(
+        /\.url\("POST", "(\/api\/webhooks\/[^"]+)", "([^"]+)", \{([^\n]*)\}\)/g,
+      ),
+    ];
+    expect(hooks.map(([, path]) => path).sort()).toEqual([
+      "/api/webhooks/patreon",
+      "/api/webhooks/resend",
+    ]);
+    for (const [, , file, options] of hooks) {
+      expect(file).toBe("./aws/webhooks.ts");
+      expect(options).toContain('authenticated: "none"');
+    }
+  });
+
+  it("serve the API through a CDN without a certificate on the router", () => {
+    expect(setup).toContain('authenticated: "iam"');
+    expect(setup).toContain('new CDN("aws", cert, { webAcl: true, router })');
+    expect(setup).not.toMatch(/new FunctionRouter\("aws", \{[^}]*cert:/);
+  });
+
   it("bind the variables the handlers fall back on", () => {
     for (const name of [
       "CANONICAL_ORIGIN",
@@ -48,7 +70,7 @@ describe("setup.ts routes", () => {
   });
 
   it("serve the site without an empty root object", () => {
-    const site = setup.slice(0, setup.indexOf("const $functions"));
+    const site = setup.slice(0, setup.indexOf("const $api"));
     expect(site).not.toContain("default_root_object");
   });
 });

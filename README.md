@@ -222,7 +222,7 @@ skip it if `.cloudgear/state.json` already has them.
 8. Review: read-only, no AWS calls
 ```
 bun run cloudgear:plan
-# expected: new Lambdas and schedules (+), api.<ENV_DOMAIN> (~), everything else no change
+# expected: new Lambdas and schedules (+), a CloudFront distribution for api.<ENV_DOMAIN> (+), everything else no change
 bun --env-file=.env.cloudgear scripts/cloudgear.mts check-dns   # optional; apply runs it anyway
 ```
 
@@ -248,19 +248,20 @@ curl -i "https://api.<ENV_DOMAIN>/sitemap.xml"   # the API host
 curl -i "https://web.<ENV_DOMAIN>/sitemap.xml"   # the same route through the site CDN
 ```
 
-check a POST route too: it goes through the site CDN to the API CDN, so the browser MUST send `x-amz-content-sha256` (the SHA-256 hex digest of the body)
+check a POST route too: it goes through the site CDN to the API CDN, so the caller MUST send `x-amz-content-sha256` (the SHA-256 hex digest of the body). The frontend gets it from `$api.fetch` in `setup.ts`; the webhook routes are the exception (see the notes)
 
 **Notes:**
 
 * Routing: the API is served by a CloudFront distribution on `api.<ENV_DOMAIN>` that calls the Lambda function URLs directly, with one route per path (see `setup.ts`; a test keeps it equal to `aws/router.ts`). The site CDN on `web.<ENV_DOMAIN>` serves `dist/` and forwards `/api/*` and the page routes (`/v/*`, `/s/*`, `/og/*`, `/img/*`, `/sitemap.xml`, ...) to that API as a second CloudFront origin. The origin is an `attached` block that `cloudgear:generate` adds to the local `cloudgear.prototxt` (`scripts/attachedOrigins.mts`); cloudgear keeps it across later generates and replaces `${ENV_DOMAIN}` from the environment. API responses are not cached, and cookies, query strings and the body are forwarded.
-* `ORIGIN_SECRET` is a long random string. It MUST be the same in `.env.cloudgear` and in `.env.prod` (stored in SSM at step 5). The site CDN sends it to the API as `x-origin-secret`. `aws/router.ts` answers 403 to any request without it, so a direct call to the public `api.<ENV_DOMAIN>` cannot skip the site CDN's WAF, and `lib/client-ip.ts` trusts `cloudfront-viewer-address` only when it matches. Webhook URLs (Resend, Patreon) MUST point at `web.<ENV_DOMAIN>`, not `api.<ENV_DOMAIN>`, for the same reason. The deploy-time copy is recorded in the cloudgear state, so keep the state bucket private.
+* `ORIGIN_SECRET` is a long random string. It MUST be the same in `.env.cloudgear` and in `.env.prod` (stored in SSM at step 5). The site CDN sends it to the API as `x-origin-secret`. `aws/router.ts` answers 403 to any request without it, so a direct call to the public `api.<ENV_DOMAIN>` cannot skip the site CDN's WAF, and `lib/client-ip.ts` trusts `cloudfront-viewer-address` only when it matches. Webhook URLs (Resend, Patreon) MUST point at `api.<ENV_DOMAIN>/api/webhooks/...`: senders cannot add `x-amz-content-sha256`, so those two routes run on their own function with an unsigned URL (`authenticated: "none"` in `setup.ts`, `aws/webhooks.ts`) and each handler MUST verify the provider signature. Behind the site CDN `lib/client-ip.ts` takes the second to last `x-forwarded-for` hop, because the site CDN is one more hop. The deploy-time copy is recorded in the cloudgear state, so keep the state bucket private.
 * Store `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `IMG_CDN_BASE_URL` and `AUTH_SITE_ORIGIN` in SSM too; without them `/img` falls back to Vercel Blob and the auth origin falls back to the config value.
 * The API bundles `dist/index.html` when you run `generate`, and `cloudgear:site` keeps old hashed assets so those pages keep working until the next `generate` and `apply`. Prune `assets/` by hand after that.
 * Known gaps to check before cutover: Cloudgear's fixed 10 second Lambda timeout against the longest cron job (a retry could run a job again), the `vercel.json` security headers (CSP, nosniff, Referrer-Policy), which are not on the CDN, and HEAD on routes registered for GET only.
-* Auth: the functions accept only the API CDN's signed requests (`authenticated: "iam"`). The router refuses requests without the origin secret, and every handler still authenticates itself (session, webhook signature, cron bearer). The cron Lambda is not behind the router and relies on its bearer.
+* Auth: the functions accept only the API CDN's signed requests (`authenticated: "iam"`). The router refuses requests without the origin secret, and every handler still authenticates itself (session, webhook signature, cron bearer). Only the webhook function accepts unsigned calls. The cron Lambda is not behind the router and relies on its bearer.
 * Store `CANONICAL_ORIGIN`, `RESEND_FROM_EMAIL` and `OPS_ALERT_EMAIL` in SSM with the other values (step 5); they are bound to the functions.
 * Cutover: turn off the Vercel crons in `vercel.json` when the EventBridge schedules go live, or every job runs twice.
 
+* DNS: `apply` upserts a CNAME for `api.<ENV_DOMAIN>` that points at the CloudFront distribution; remove any other record type for that name first.
 * Step 7: it only reads from AWS and records state, and never changes cloud resources. If you already imported, import --all skips what is in state.
 * `apply` refuses on: a missing required secret or env variable (step 5), a DNS conflict, or a cloudgear.env.json that doesn’t match the config (re-run step 6). --skip-env-check and --skip-dns-check bypass those; use them only if you know why.
 * Step 10: if it stops partway, run the same command again, and it resumes.

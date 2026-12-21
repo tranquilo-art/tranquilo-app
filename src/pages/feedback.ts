@@ -1,5 +1,6 @@
 // pages/feedback.html's bug report / feedback form.
 import { currentLocale, t } from "../i18n/index";
+import { apiFetch } from "../lib/apiFetch.ts";
 import {
   isNonEmpty,
   isValidEmail,
@@ -56,7 +57,7 @@ form.addEventListener("submit", (e) => {
   submitBtn.disabled = true;
   submitBtn.textContent = t("feedback.sending");
 
-  fetch("/api/submit-collection", {
+  apiFetch("/api/submit-collection", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

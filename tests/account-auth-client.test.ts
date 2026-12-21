@@ -9,6 +9,10 @@ import {
   verifySignIn,
 } from "../src/app/accountAuth";
 
+vi.mock("../src/lib/apiFetch", () => ({
+  apiFetch: (...args: Parameters<typeof fetch>) => fetch(...args),
+}));
+
 let calls: { url: string; method?: string; body: unknown }[];
 let status: number;
 let payload: unknown;

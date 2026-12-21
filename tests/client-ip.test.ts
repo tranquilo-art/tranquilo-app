@@ -60,6 +60,28 @@ describe("clientIp on AWS", () => {
     ).toBe("198.51.100.4");
   });
 
+  it("takes the hop before the site CDN edge when only the secret is trusted", () => {
+    expect(
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "x-forwarded-for": "9.9.9.9, 203.0.113.9, 198.51.100.4",
+        },
+      }),
+    ).toBe("203.0.113.9");
+  });
+
+  it("falls back to the only hop behind the site CDN", () => {
+    expect(
+      clientIp({
+        headers: {
+          "x-origin-secret": "cdn-secret",
+          "x-forwarded-for": "203.0.113.9",
+        },
+      }),
+    ).toBe("203.0.113.9");
+  });
+
   it("strips the port from an unbracketed IPv6 viewer address", () => {
     expect(
       clientIp({
@@ -118,7 +140,7 @@ describe("clientIp on AWS", () => {
           "x-forwarded-for": "1.2.3.4, 203.0.113.7",
         },
       }),
-    ).toBe("203.0.113.7");
+    ).toBe("1.2.3.4");
     expect(
       clientIp({
         headers: { "x-forwarded-for": "1.2.3.4, garbage" },
