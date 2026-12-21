@@ -17,11 +17,12 @@ export async function callApi(
   init?: RequestInit,
 ): Promise<Response> {
   api ??= $api();
+  const pending = api;
   let client: Api;
   try {
-    client = await api;
+    client = await pending;
   } catch (error) {
-    api = undefined;
+    if (api === pending) api = undefined;
     throw error;
   }
   const url = new URL(pathWithQuery, "https://placeholder.invalid");

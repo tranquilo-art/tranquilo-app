@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 const seen: { url: string; init?: RequestInit }[] = [];
-const state = { failures: 0 };
+const state = { failures: 0, calls: 0 };
 
 vi.mock("../setup.ts", () => ({
   $api: async () => {
+    state.calls += 1;
     if (state.failures > 0) {
       state.failures -= 1;
       throw new Error("setup failed");
@@ -38,18 +39,24 @@ describe("callApi", () => {
     expect(seen[0].init?.method).toBe("POST");
   });
 
-  it("reuses the client started by warmApi", async () => {
-    state.failures = 0;
-    warmApi();
-    await expect(callApi("/api/items")).resolves.toBeInstanceOf(Response);
-  });
-
-  it("does not cache a failed warm-up", async () => {
+  it("shares one client between warmApi and the first call", async () => {
     vi.resetModules();
-    state.failures = 1;
+    state.failures = 0;
+    state.calls = 0;
     const fresh = await import("../src/lib/callApi");
     fresh.warmApi();
-    await expect(fresh.callApi("/api/items")).rejects.toThrow("setup failed");
+    await fresh.callApi("/api/items");
+    expect(state.calls).toBe(1);
+  });
+
+  it("drops a failed warm-up before any call is made", async () => {
+    vi.resetModules();
+    state.failures = 1;
+    state.calls = 0;
+    const fresh = await import("../src/lib/callApi");
+    fresh.warmApi();
+    await new Promise((resolve) => setTimeout(resolve));
     await expect(fresh.callApi("/api/items")).resolves.toBeInstanceOf(Response);
+    expect(state.calls).toBe(2);
   });
 });
