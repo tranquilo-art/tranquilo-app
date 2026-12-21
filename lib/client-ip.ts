@@ -111,13 +111,6 @@ export function clientIp(
   const headers = req?.headers;
   const where = runtime();
 
-  if (where === "aws" && fromOurCdn(headers)) {
-    const viewer = normalize(
-      headerValue(headers?.["cloudfront-viewer-address"]),
-      true,
-    );
-    if (viewer) return viewer;
-  }
   if (where === "vercel") {
     for (const name of ["x-vercel-forwarded-for", "x-real-ip"]) {
       const value = headerValue(headers?.[name]);
@@ -126,7 +119,7 @@ export function clientIp(
     }
   }
 
-  // The site CDN is one more hop, so the client is second to last.
+  // Site CDN adds a hop: client is second to last.
   const behindSiteCdn = where === "aws" && fromOurCdn(headers);
   const forwarded = forwardedHop(
     headers?.["x-forwarded-for"],

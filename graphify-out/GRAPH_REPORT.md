@@ -1,17 +1,17 @@
 # Graph Report - tranquilo-app  (2026-12-21)
 
 ## Corpus Check
-- 702 files · ~1,548,082 words
+- 703 files · ~1,548,177 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 7, .toml 2, .example 1)
 
 ## Summary
-- 4173 nodes · 9121 edges · 200 communities (177 shown, 23 thin omitted)
+- 4176 nodes · 9126 edges · 199 communities (180 shown, 19 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 307 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5f1897a3`
+- Built from commit: `3a8b1ef3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -54,11 +54,11 @@
 - vocabulary-labels.ts
 - package.json
 - translation_coverage.mts
-- vitest
-- items-abuse-alert.test.ts
+- on
+- TranquiloShelfMode
 - createSlideBuilder
 - boards-api.ts
-- img-object-key.ts
+- img-s3.ts
 - @neondatabase/serverless
 - t
 - escapeHtml
@@ -71,7 +71,7 @@
 - TranquiloLightbox
 - health-check.ts
 - check_vibe_tag_batch.mts
-- callApi
+- lib/storylines.ts
 - img-fetch-guard.ts
 - analyze
 - cloudgear.mts
@@ -79,13 +79,13 @@
 - FilterState
 - TranquiloSupportStrip.ts
 - scrollToSlide
-- migrate_blob_to_s3.mts
+- TranquiloTopbar.ts
 - master-dims.ts
-- warm-image-cache.test.ts
-- accountAuth.ts
+- TranquiloPatreonLink.ts
+- TranquiloAccountModal.ts
 - createRecycleWindow
-- Item
-- sitemap.ts
+- TranquiloLightbox.ts
+- boards-api.test.ts
 - router.ts
 - steps
 - items-sql.ts
@@ -98,10 +98,10 @@
 - steps
 - backfill_artist_raw.mts
 - vercel-deployment-cleanup.ts
-- tea-voice-check.ts
+- live-sources.test.ts
 - profile_item_fill_rates.mts
 - og-slug-image-fetch-headers.test.ts
-- img-s3.ts
+- donations-flag.test.ts
 - img-store.ts
 - i18n-completeness.test.ts
 - build_artist_canonical_map.mts
@@ -112,7 +112,7 @@
 - base-template.mts
 - items-caller-errors.test.ts
 - ArtworkViewTracker
-- sourceLinks.ts
+- items-budget-alerts.ts
 - ShareService
 - compilerOptions
 - captured-facts.ts
@@ -120,9 +120,9 @@
 - generate-changelog.mts
 - write-guard.ts
 - merge_artist_names.mts
-- Sql
+- setOfWorks.ts
 - bump-version.mts
-- citation.ts
+- boot-preload.test.ts
 - OverlayHistoryManager
 - filterUrl.ts
 - img-admission.ts
@@ -138,13 +138,13 @@
 - share-links.test.ts
 - term-translations-api.test.ts
 - README.md
-- errorArt.ts
+- generate-coverage-badge.mts
 - body
 - body
 - caption-basic.ts
 - Technical Standards & Architecture Reference
 - subscribe-unsubscribed.test.ts
-- print-region.test.ts
+- handler
 - safeHttpUrl
 - feed-shuffle-order.test.ts
 - Contributor Covenant Code of Conduct
@@ -153,9 +153,9 @@
 - Tranquilo
 - setup.ts
 - ScrollDepthTracker
-- TranquiloAccountModal.ts
-- @vercel/node
-- AccountCollection
+- print-link.spec.mts
+- auth-api.test.ts
+- items-vocab.ts
 - Coding Conventions
 - test.yml
 - blob-ops.ts
@@ -164,15 +164,15 @@
 - source-health.ts
 - dependencies
 - lint-baseline.mts
-- TranquiloExportModal.ts
+- TranquiloUpsellToast
 - introSlides.ts
-- robots.test.ts
+- support-strip.spec.mts
 - search-locale-api.test.ts
 - vercel.json
-- img-origin-fetch.test.ts
+- feedback-endpoint.test.ts
 - updates
 - gelato-quote.ts
-- isPublicIPv6
+- submit-locale.test.ts
 - institution-names.ts
 - img-origin-failures.test.ts
 - generate-humans-txt.mts
@@ -184,7 +184,7 @@
 - `wikidata-artists.json`
 - facetClauses
 - items-detail-shape.test.ts
-- live-sources.test.ts
+- no-analytics.spec.mts
 - PoolLike
 - search-locale-refresh.test.ts
 - extract_ulan_artists.mts
@@ -215,7 +215,7 @@
 - redirect.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `vitest` - 207 edges
+1. `vitest` - 208 edges
 2. `Item` - 125 edges
 3. `t()` - 99 edges
 4. `@playwright/test` - 71 edges
@@ -241,67 +241,67 @@
 ## Import Cycles
 - None detected.
 
-## Communities (200 total, 23 thin omitted)
+## Communities (199 total, 19 thin omitted)
 
 ### Community 0 - "SearchControllerHost"
-Cohesion: 0.07
-Nodes (15): 10. Exclusions and follow-up checklist, 1. Search panel and search results, 2. Artwork feed, slide actions and image states, 3. Detail modal, citation, reporting, “The Twist” and “Meet the Cast”, 4. Discover, shelves, Storyline and set-of-works modes, 5. Top bar, collection export, lightbox, toast and support, 6. Loading/error and recovery states, 7. Newsletter and static-page forms (+7 more)
+Cohesion: 0.06
+Nodes (19): 10. Exclusions and follow-up checklist, 1. Search panel and search results, 2. Artwork feed, slide actions and image states, 3. Detail modal, citation, reporting, “The Twist” and “Meet the Cast”, 4. Discover, shelves, Storyline and set-of-works modes, 5. Top bar, collection export, lightbox, toast and support, 6. Loading/error and recovery states, 7. Newsletter and static-page forms (+11 more)
 
 ### Community 1 - "Item"
-Cohesion: 0.12
-Nodes (3): TranquiloDetailModal, ITranquiloDetailModalHost, SetOfWorkIndexEntry
+Cohesion: 0.06
+Nodes (9): DetailShelfContext, StorylineHandoffOpenDetail, TranquiloDetailModal, CuratedLookupHost, ISlideBuilderHost, Item, ITranquiloDetailModalHost, ITranquiloSetOfWorksModeHost (+1 more)
 
 ### Community 2 - "items-rate-limit.ts"
-Cohesion: 0.07
-Nodes (39): QuerySql, ALERT_EMAILS_PER_HOUR, flagHeavyReader(), HeavyReader, heavyReaderMessage(), RefusableKind, RefusedVisitor, refusedVisitorMessage() (+31 more)
+Cohesion: 0.06
+Nodes (46): ALERT_EMAILS_PER_HOUR, FIREWALL_URL, flagHeavyReader(), HeavyReader, heavyReaderMessage(), RefusableKind, RefusedVisitor, refusedVisitorMessage() (+38 more)
 
 ### Community 3 - "TranquiloShelvesMode.ts"
-Cohesion: 0.08
-Nodes (21): isShareableShelf(), TranquiloShelfMode, step(), UNSHAREABLE_SHELF_IDS, escapeHtml(), shelvesMarkup(), TranquiloShelvesMode, SHELVES (+13 more)
+Cohesion: 0.06
+Nodes (27): isShareableShelf(), UNSHAREABLE_SHELF_IDS, escapeHtml(), shelvesMarkup(), TranquiloShelvesMode, OpenDetailEventDetail, ShelfType, Hero (+19 more)
 
 ### Community 4 - "ItemsApiClient.ts"
-Cohesion: 0.07
-Nodes (22): FacetsResponse, IdsLookup, assertOk(), RateLimitedError, encodeSlugId(), heroRandom(), markFeedSeen(), shouldShowHeroes() (+14 more)
+Cohesion: 0.06
+Nodes (14): encodeSlugId(), heroRandom(), markFeedSeen(), shouldShowHeroes(), TranquiloFeed, Window, loadOpening(), createPager() (+6 more)
 
 ### Community 5 - "on"
-Cohesion: 0.09
-Nodes (29): closeDialog(), dialogHtml(), ensureDialog(), openDialog(), wireForm(), contextEl, emailEl, form (+21 more)
+Cohesion: 0.06
+Nodes (39): $api(), Api, callApi(), emailInput, errorMsg, form, submitBtn, success (+31 more)
 
 ### Community 6 - ".start"
 Cohesion: 0.05
 Nodes (20): TranquiloApp, adjustFeedScrollForHeightChange(), applyPaletteFilter(), closeOverlaySync(), closeSearch(), collectionCount(), escapeHtml(), fetchSetOfWorkDetail() (+12 more)
 
 ### Community 7 - "ref_node_path"
-Cohesion: 0.06
-Nodes (24): getSetOfWork(), getSetOfWorksIndex(), parseItemsField(), rowToSetOfWork(), SetOfWorkRow, @electric-sql/pglite, migration, Sql (+16 more)
+Cohesion: 0.05
+Nodes (21): @electric-sql/pglite, migration, Sql, ddl(), makeSql(), run(), sql(), ROOT (+13 more)
 
 ### Community 8 - "TranquiloStorylineMode"
-Cohesion: 0.07
-Nodes (19): coverSource(), getStoryline(), getStorylineIndex(), parseItemsField(), rowToStoryline(), StorylineRow, OpenDetailEventDetail, TranquiloStorylineMode (+11 more)
+Cohesion: 0.10
+Nodes (5): StorylineRow, TranquiloStorylineMode, STORYLINES, ITranquiloStorylineModeHost, Storyline
 
 ### Community 9 - "db-backup.ts"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (33): applyMicrosecondColumns(), backupFilename(), backupSelectSql(), decodeBackupBody(), encodeBackupBody(), isDatedBackupName(), MICROSECOND_COLUMNS, alertOnFailure() (+25 more)
 
 ### Community 10 - "TranquiloTopbar"
-Cohesion: 0.07
-Nodes (13): accountToggleMarkup(), escapeHtml(), h(), languageToggleMarkup(), switchLanguage(), topbarMarkup(), TranquiloTopbar, ArtistProfile (+5 more)
+Cohesion: 0.08
+Nodes (4): TranquiloTopbar, addOption(), ArtistProfile, ITopbarHost
 
 ### Community 11 - "scripts"
 Cohesion: 0.04
 Nodes (47): scripts, build, changelog, cloudgear, cloudgear:apply, cloudgear:env, cloudgear:generate, cloudgear:import (+39 more)
 
 ### Community 12 - "@playwright/test"
-Cohesion: 0.05
-Nodes (16): @playwright/test, LINKS, LOCS, BOOT_SHAPES, FIELDS, FIXTURE_CATEGORIES, openDiscover(), TrackEvent (+8 more)
+Cohesion: 0.06
+Nodes (14): @playwright/test, LINKS, LOCS, BOOT_SHAPES, FIELDS, FIXTURE_CATEGORIES, openDiscover(), TrackEvent (+6 more)
 
 ### Community 13 - "print-quote-api.ts"
 Cohesion: 0.07
-Nodes (35): PrintQuote, quoteRateLimitOrRespond(), CARD_FEES, cents(), MARGIN, Markup, markupForRegion(), priceQuote() (+27 more)
+Nodes (36): PrintQuote, QuerySql, quoteRateLimitOrRespond(), CARD_FEES, cents(), MARGIN, Markup, markupForRegion() (+28 more)
 
 ### Community 14 - "og/[slug].ts"
 Cohesion: 0.12
-Nodes (28): buildCard(), buildCategoryCard(), buildDiscoverCard(), buildFallbackCard(), buildShareCard(), buildShelfCard(), buildStorylineCard(), CARD_IMAGE_BOX (+20 more)
+Nodes (30): buildCard(), buildCategoryCard(), buildDiscoverCard(), buildFallbackCard(), buildShareCard(), buildShelfCard(), buildStorylineCard(), CARD_IMAGE_BOX (+22 more)
 
 ### Community 15 - "env"
 Cohesion: 0.05
@@ -316,12 +316,12 @@ Cohesion: 0.07
 Nodes (19): actAndSettle(), activeIndex(), __dirname, feedRenderCount(), gotoCategory(), gotoDiscover(), hydratedCount(), @playwright/test (+11 more)
 
 ### Community 18 - "auth.ts"
-Cohesion: 0.14
-Nodes (32): handler(), fail(), handler(), METHODS, authBudgetOrRespond(), authConfig(), authEnabled(), AuthResponse (+24 more)
+Cohesion: 0.16
+Nodes (31): fail(), handler(), METHODS, authBudgetOrRespond(), authConfig(), authEnabled(), AuthResponse, canSignIn() (+23 more)
 
 ### Community 19 - "img-warm.ts"
-Cohesion: 0.09
-Nodes (15): OriginResolver, ImgS3Config, ALL_SOURCES, ColdItemRow, DEFAULT_INTERVAL_MS, ERROR_LIMIT, HELD_SOURCES, HostFetchRow (+7 more)
+Cohesion: 0.07
+Nodes (30): OriginResolver, ImgS3Config, ALL_SOURCES, assertSourceAllowed(), bufferFrom(), ColdItemRow, coldItemsSql(), DEFAULT_INTERVAL_MS (+22 more)
 
 ### Community 20 - "api-keys.ts"
 Cohesion: 0.08
@@ -329,51 +329,51 @@ Nodes (28): authenticateKey(), bearerToken(), hashAccessToken(), issueAccessToke
 
 ### Community 21 - "ref_node_url"
 Cohesion: 0.05
-Nodes (25): badge, BADGE_PATH, __dirname, pct, ROOT, summary, SUMMARY_PATH, CONCEPT_MAP (+17 more)
+Nodes (23): CONCEPT_MAP, ASSETS, __dirname, svgs, API_FILES, ROOT, walk(), ALLOWED (+15 more)
 
 ### Community 22 - "CollectionStore"
-Cohesion: 0.12
-Nodes (13): Board, boardsPost(), firstBoard(), importLocalSaves(), ItemRef, SaveRejection, signInSaves(), COLLECTION_SOURCES (+5 more)
+Cohesion: 0.09
+Nodes (14): AccountCollection, Board, boardsPost(), firstBoard(), importLocalSaves(), ItemRef, SaveRejection, signInSaves() (+6 more)
 
 ### Community 23 - "img-origin-fetch.ts"
-Cohesion: 0.14
-Nodes (19): ALLOWED_ORIGIN_HOSTS, detectRasterContentType(), fetchFollowingRedirectsUnchecked(), fetchOriginOnce(), fetchStoredCopy(), FORMAT_CONTENT_TYPES, HEADER_CONTENT_TYPES, ImgSource (+11 more)
+Cohesion: 0.10
+Nodes (29): addressRefused(), ALLOWED_ORIGIN_HOSTS, assertPublicResolution(), detectRasterContentType(), embeddedIPv4(), fetchFollowingRedirectsUnchecked(), fetchOriginOnce(), fetchStoredCopy() (+21 more)
 
 ### Community 24 - "[tier].ts"
 Cohesion: 0.10
-Nodes (30): alertedConditions, alertOnce(), bookShed(), canShedToOrigin(), DisplayBlob, firstValue(), handler(), redirectToOrigin() (+22 more)
+Nodes (29): alertedConditions, alertOnce(), bookShed(), canShedToOrigin(), DisplayBlob, firstValue(), handler(), redirectToOrigin() (+21 more)
 
 ### Community 25 - "ref_node_fs"
-Cohesion: 0.07
-Nodes (14): NilOr, findTicketRefs(), PREFIXES, TICKET_REF, FILES, sources, setup, vercel (+6 more)
+Cohesion: 0.05
+Nodes (26): vitest, NilOr, findTicketRefs(), PREFIXES, TICKET_REF, CatalogueCache, ItemRow, calls (+18 more)
 
 ### Community 26 - "logic.ts"
-Cohesion: 0.10
-Nodes (30): clamp(), COLLECTIVE_ATTRIBUTION_RE, computeCentury(), contrastRatio(), declusterOrder(), violates(), declusterPageOrder(), deriveTint() (+22 more)
+Cohesion: 0.11
+Nodes (25): clamp(), COLLECTIVE_ATTRIBUTION_RE, computeCentury(), contrastRatio(), deriveTint(), findDidYouMean(), foldDiacritics(), HERO_COUNT (+17 more)
 
 ### Community 27 - "stubBackend"
-Cohesion: 0.06
-Nodes (22): openTarget(), TARGET, BASE, openDetailFor(), gotoFeedWithPalette(), RED_ITEM, stubBackend(), BASE (+14 more)
+Cohesion: 0.07
+Nodes (16): openTarget(), TARGET, BASE, openDetailFor(), gotoFeedWithPalette(), RED_ITEM, stubBackend(), BASE (+8 more)
 
 ### Community 28 - "lib/patreon.ts"
 Cohesion: 0.06
-Nodes (43): handler(), header(), readRawBody(), ALERT_WORTHY_TYPES, describeEvent(), handler(), readRawBody(), ResendEvent (+35 more)
+Nodes (41): handler(), header(), readRawBody(), ALERT_WORTHY_TYPES, describeEvent(), handler(), readRawBody(), ResendEvent (+33 more)
 
 ### Community 29 - "i18n/index.ts"
-Cohesion: 0.14
-Nodes (25): ConceptEntry, baseLanguage(), canonical(), fallbackChain(), interpolate(), lookup(), Lookupable, matchLocale() (+17 more)
+Cohesion: 0.10
+Nodes (28): TranslatedPages, localeProjects, baseLanguage(), canonical(), Lookupable, matchLocale(), PLACEHOLDER_PATTERN, pluralKey() (+20 more)
 
 ### Community 30 - "TranquiloSearchBar"
-Cohesion: 0.11
-Nodes (9): escapeHtml(), FacetEntry, fetchSearchJson(), searchBarMarkup(), SearchFacets, SearchSuggestion, TranquiloSearchBar, InstitutionOption (+1 more)
+Cohesion: 0.12
+Nodes (8): escapeHtml(), FacetEntry, fetchSearchJson(), searchBarMarkup(), SearchSuggestion, TranquiloSearchBar, InstitutionOption, shuffled()
 
 ### Community 31 - "ITEMS"
-Cohesion: 0.10
-Nodes (16): NO_TEA, openDetailFor(), TEA, NO_TEA, openDetailFor(), TEA, FixtureItem, WITH_CAPTION (+8 more)
+Cohesion: 0.09
+Nodes (19): NO_TEA, openDetailFor(), TEA, NO_TEA, openDetailFor(), TEA, FixtureItem, WITH_CAPTION (+11 more)
 
 ### Community 32 - "items.ts"
-Cohesion: 0.09
-Nodes (32): authorizationHeader(), buildQuery(), BuiltQuery, correctionQuery(), detailQuery(), encodeListingCursor(), FacetRow, facetsQuery() (+24 more)
+Cohesion: 0.11
+Nodes (29): buildQuery(), BuiltQuery, correctionQuery(), decodeListingCursor(), decodeShuffleCursor(), detailQuery(), encodeShuffleCursor(), FacetRow (+21 more)
 
 ### Community 33 - "biome.json"
 Cohesion: 0.06
@@ -384,72 +384,72 @@ Cohesion: 0.08
 Nodes (31): if, runs-on, steps, jobs, dependency-audit, secret-scan, secret-scan-history, name (+23 more)
 
 ### Community 35 - "vocabulary-labels.ts"
-Cohesion: 0.13
-Nodes (17): FACET_FOR, VocabularyEntry, VocabularyLabels, vocabularyLabels(), BrowseHint, FACET_FIELDS, FacetField, facetKey() (+9 more)
+Cohesion: 0.10
+Nodes (22): ITEM_FIELDS, SERVED_ORIGINS, TERM_FIELDS, FACET_FOR, VocabularyEntry, VocabularyLabels, vocabularyLabels(), BrowseHint (+14 more)
 
 ### Community 36 - "package.json"
 Cohesion: 0.08
-Nodes (30): description, devDependencies, @biomejs/biome@2.5.12, @electric-sql/pglite@^0.5.8, @playwright/test@^1.62.1, posthtml@^0.16.7, posthtml-extend@^0.6.5, prisma@7.10.0 (+22 more)
+Nodes (31): description, devDependencies, @biomejs/biome@2.5.12, @electric-sql/pglite@^0.5.8, @playwright/test@^1.62.1, posthtml@^0.16.7, posthtml-extend@^0.6.5, prisma@7.10.0 (+23 more)
 
 ### Community 37 - "translation_coverage.mts"
 Cohesion: 0.07
 Nodes (26): CoverageLine, coverageReport(), CoverageTranslation, EntityType, SourceField, Status, statusOf(), pickTranslation() (+18 more)
 
-### Community 38 - "vitest"
-Cohesion: 0.09
-Nodes (15): vitest, CatalogueCache, ItemRow, calls, vercel, setup(), FULL, setup() (+7 more)
-
-### Community 39 - "items-abuse-alert.test.ts"
+### Community 38 - "on"
 Cohesion: 0.12
-Nodes (18): FIREWALL_URL, VISITOR_ACTIVE_HOURS_MIN, VISITOR_ACTIVE_MIN_ITEMS, VISITOR_DAILY_ITEMS_MIN, itemsRateLimitOrRespond(), failsSafeWithoutSecret(), visitorKey(), emails() (+10 more)
+Nodes (25): itemPrintCountry(), wireCastSection(), wirePrint(), countryName(), fillQuote(), mockup(), money(), render() (+17 more)
+
+### Community 39 - "TranquiloShelfMode"
+Cohesion: 0.13
+Nodes (4): TranquiloShelfMode, step(), ITranquiloShelfModeHost, RuleShelf
 
 ### Community 40 - "createSlideBuilder"
 Cohesion: 0.10
-Nodes (32): shelfMarkup(), storylineMarkup(), sameCuratedItem(), collectRefreshers, createSlideBuilder(), applyNudityGate(), buildSlide(), buildSlideContents() (+24 more)
+Nodes (29): sameCuratedItem(), collectRefreshers, createSlideBuilder(), applyNudityGate(), buildSlide(), buildSlideContents(), refreshCollectBtn(), createSlideShell() (+21 more)
 
 ### Community 41 - "boards-api.ts"
-Cohesion: 0.15
-Nodes (23): addItem(), AddResult, boardIdFrom(), handler(), importLimit(), METHODS, NEEDS_BOARD, reply() (+15 more)
+Cohesion: 0.10
+Nodes (26): handler(), addItem(), AddResult, boardIdFrom(), handler(), importLimit(), METHODS, NEEDS_BOARD (+18 more)
 
-### Community 42 - "img-object-key.ts"
-Cohesion: 0.11
-Nodes (26): contentHash(), idSegment(), legacyBlobPathname(), objectKeyFor(), prefixFor(), shardFor(), TIERS, trimDashes() (+18 more)
+### Community 42 - "img-s3.ts"
+Cohesion: 0.06
+Nodes (51): contentHash(), idSegment(), legacyBlobPathname(), objectKeyFor(), prefixFor(), shardFor(), TIERS, trimDashes() (+43 more)
 
 ### Community 43 - "@neondatabase/serverless"
 Cohesion: 0.07
-Nodes (22): @neondatabase/serverless, byKey, drafts, keys, ROOT, sql, AUDIT, AuditRow (+14 more)
+Nodes (23): @neondatabase/serverless, byKey, drafts, keys, ROOT, sql, runCli(), AUDIT (+15 more)
 
 ### Community 44 - "t"
-Cohesion: 0.07
-Nodes (46): formatCitation(), publicationLabel(), itemPrintCountry(), buildCastSectionHtml(), buildPaletteDotsHtml(), buildTeaSourcesHtml(), buildTwistSectionHtml(), CITATION_STYLES (+38 more)
+Cohesion: 0.18
+Nodes (24): formatCitation(), publicationLabel(), buildCastSectionHtml(), buildPaletteDotsHtml(), buildTeaSourcesHtml(), buildTwistSectionHtml(), CITATION_STYLES, citeButtonHtml() (+16 more)
 
 ### Community 45 - "escapeHtml"
-Cohesion: 0.24
-Nodes (4): setOfWorksMarkup(), TranquiloSetOfWorksMode, SetOfWork, SetOfWorkMember
+Cohesion: 0.12
+Nodes (10): exportModalMarkup(), TranquiloExportModal, setOfWorksMarkup(), TranquiloSetOfWorksMode, shelfMarkup(), storylineMarkup(), escapeHtml(), ITranquiloExportModalHost (+2 more)
 
 ### Community 46 - "reportError"
-Cohesion: 0.20
-Nodes (15): CronJob, handler(), REAL_JOBS, digest(), isCronAuthorized(), handler(), monitorConfig(), handler() (+7 more)
+Cohesion: 0.22
+Nodes (14): CronJob, handler(), REAL_JOBS, digest(), isCronAuthorized(), handler(), monitorConfig(), handler() (+6 more)
 
 ### Community 47 - "community-partial.mts"
-Cohesion: 0.10
-Nodes (30): PatronGroup, PATREON_HOSTS, patreonLinkHtml(), patreonUrl(), TranquiloPatreonLink, escapeHtml(), bot, __dirname (+22 more)
+Cohesion: 0.12
+Nodes (29): loadPatronGroups(), PatronGroup, escapeHtml(), fallbackChain(), interpolate(), lookup(), bot, __dirname (+21 more)
 
 ### Community 48 - "app.ts"
-Cohesion: 0.06
-Nodes (26): wireAiDisclosureToggle(), TranquiloMusicToggle, TranquiloUpsellToast, CATEGORY_TO_MUSIC_BUCKET, MUSIC_BUCKETS, PALETTE_BUCKET_SWATCH, CastContext, CastMember (+18 more)
+Cohesion: 0.07
+Nodes (24): wireAiDisclosureToggle(), TranquiloMusicToggle, CATEGORY_TO_MUSIC_BUCKET, MUSIC_BUCKETS, SHELVES, PALETTE_BUCKET_SWATCH, CastContext, CastMember (+16 more)
 
 ### Community 49 - "verify_feed_fixtures.mts"
 Cohesion: 0.11
 Nodes (21): apiFetch(), fetchAllItems(), fetchAllPages(), fetchManifest(), PageOptions, resolveApi(), API, checkInvariants() (+13 more)
 
 ### Community 50 - "translations.ts"
-Cohesion: 0.11
-Nodes (28): applyTerms(), applyTranslations(), AVAILABLE, contentLocaleChain(), EntityType, FieldTranslation, followSourceCase(), ITEM_FIELDS (+20 more)
+Cohesion: 0.14
+Nodes (24): applyTerms(), applyTranslations(), AVAILABLE, contentLocaleChain(), EntityType, FieldTranslation, followSourceCase(), itemFields() (+16 more)
 
 ### Community 51 - "posthog.ts"
-Cohesion: 0.13
-Nodes (10): BeaconOptions, CloudflareAnalytics, initCloudflareAnalytics(), initPosthog(), PosthogHandle, posthogInstance, whenIdle(), Window (+2 more)
+Cohesion: 0.11
+Nodes (11): BeaconOptions, CloudflareAnalytics, initCloudflareAnalytics(), initPosthog(), PosthogHandle, posthogInstance, whenIdle(), Window (+3 more)
 
 ### Community 52 - "TranquiloLightbox"
 Cohesion: 0.15
@@ -463,13 +463,13 @@ Nodes (17): BlobTierTotals, checkBlobOperations(), checkRecentImageLoadFailures(
 Cohesion: 0.11
 Nodes (23): ApplyPlan, checkCandidate(), findDuplicateIds(), Finding, planApply(), PlanRow, UNSERVEABLE_STATUSES, VibeTagCandidate (+15 more)
 
-### Community 55 - "callApi"
-Cohesion: 0.11
-Nodes (15): $api(), Analytics, Api, callApi(), emailInput, errorMsg, form, submitBtn (+7 more)
+### Community 55 - "lib/storylines.ts"
+Cohesion: 0.21
+Nodes (12): coverSource(), getStoryline(), getStorylineIndex(), parseItemsField(), parseStorylineSlug(), rowToStoryline(), appSource, __dirname (+4 more)
 
 ### Community 56 - "img-fetch-guard.ts"
 Cohesion: 0.14
-Nodes (19): checkShedReasons(), acquireFetchToken(), acquireHostToken(), blockHost(), blockSource(), bumpShedReason(), bumpStat(), claimFetch() (+11 more)
+Nodes (19): shedWrites(), checkShedReasons(), acquireFetchToken(), acquireHostToken(), blockHost(), blockSource(), bumpShedReason(), bumpStat() (+11 more)
 
 ### Community 57 - "analyze"
 Cohesion: 0.08
@@ -480,48 +480,48 @@ Cohesion: 0.16
 Nodes (20): ALL_METHODS, API_ORIGIN_ID, attachApiOrigin(), attachedApiOrigin(), DOMAIN, envRef(), quote(), SITE_API_PATTERNS (+12 more)
 
 ### Community 59 - "ItemsApiClient"
-Cohesion: 0.15
-Nodes (4): main(), BOOT_SHAPES, bootDataUrls(), ItemsApiClient
+Cohesion: 0.09
+Nodes (15): main(), BOOT_SHAPES, bootDataUrls(), FacetsResponse, IdsLookup, ItemsApiClient, assertOk(), RateLimitedError (+7 more)
 
 ### Community 60 - "FilterState"
 Cohesion: 0.10
 Nodes (4): FilterState, ActiveConcept, FilterUrlSource, stateWith()
 
 ### Community 61 - "TranquiloSupportStrip.ts"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (21): allLinks(), brokenStripHtml(), closeDialog(), comingSoonStripHtml(), dialogHtml(), DONATE, DonateConfig, DonateTier (+13 more)
 
 ### Community 62 - "scrollToSlide"
-Cohesion: 0.09
-Nodes (17): _basicItem, openDetailWithCaption(), _teaItem, collectSlide(), scrollToSlide(), link(), openLightboxAt(), Window (+9 more)
+Cohesion: 0.11
+Nodes (13): _basicItem, openDetailWithCaption(), _teaItem, collectSlide(), scrollToSlide(), link(), openLightboxAt(), Window (+5 more)
 
-### Community 63 - "migrate_blob_to_s3.mts"
-Cohesion: 0.26
-Nodes (10): assertToken(), BlobManifestItem, commands, COMMIT, doDownload(), doList(), doUpload(), localPathFor() (+2 more)
+### Community 63 - "TranquiloTopbar.ts"
+Cohesion: 0.30
+Nodes (10): accountToggleMarkup(), escapeHtml(), h(), languageToggleMarkup(), switchLanguage(), topbarMarkup(), adoptPageLocale(), pagePath() (+2 more)
 
 ### Community 64 - "master-dims.ts"
-Cohesion: 0.13
-Nodes (19): assertSourceMeasurable(), DAILY_LIMIT, ERROR_LIMIT, HEADER_BYTES, jpegDimensions(), MEASURABLE_SOURCES, measureBatch(), MIN_INTERVAL_MS (+11 more)
+Cohesion: 0.12
+Nodes (18): assertSourceMeasurable(), DAILY_LIMIT, ERROR_LIMIT, HEADER_BYTES, jpegDimensions(), MEASURABLE_SOURCES, measureBatch(), MIN_INTERVAL_MS (+10 more)
 
-### Community 65 - "warm-image-cache.test.ts"
-Cohesion: 0.15
-Nodes (15): assertSourceAllowed(), bufferFrom(), coldItemsSql(), estimate(), intervalMsFor(), makeBreaker(), needsWarming(), originFor() (+7 more)
+### Community 65 - "TranquiloPatreonLink.ts"
+Cohesion: 0.26
+Nodes (6): PATREON_HOSTS, patreonLinkHtml(), patreonUrl(), TranquiloPatreonLink, ROOT, text
 
-### Community 66 - "accountAuth.ts"
-Cohesion: 0.35
-Nodes (10): currentUser(), LinkOutcome, post(), requestSignInLink(), signOut(), takeSignInToken(), userEmail(), verifySignIn() (+2 more)
+### Community 66 - "TranquiloAccountModal.ts"
+Cohesion: 0.18
+Nodes (21): currentUser(), LinkOutcome, post(), requestSignInLink(), signOut(), takeSignInToken(), userEmail(), verifySignIn() (+13 more)
 
 ### Community 67 - "createRecycleWindow"
 Cohesion: 0.19
 Nodes (22): createRecycleWindow(), activeSlideIndex(), buildWindowContents(), dehydrateSlide(), ensureHydrated(), fetchHydrationBatch(), fillFirstScreen(), more() (+14 more)
 
-### Community 68 - "Item"
-Cohesion: 0.03
-Nodes (14): DetailShelfContext, StorylineHandoffOpenDetail, PointerPoint, VelocitySample, CuratedLookupHost, IRecycleWindowHost, Pager, ISlideBuilderHost (+6 more)
+### Community 68 - "TranquiloLightbox.ts"
+Cohesion: 0.10
+Nodes (5): PointerPoint, VelocitySample, IRecycleWindowHost, ImageState, ITranquiloLightboxHost
 
-### Community 69 - "sitemap.ts"
-Cohesion: 0.16
-Nodes (13): TranslatedPages, localeProjects, DEFAULT_LOCALE, LocaleInfo, LOCALES, LocaleStatus, TRANSLATED_PAGES, TranslatedPages (+5 more)
+### Community 69 - "boards-api.test.ts"
+Cohesion: 0.18
+Nodes (9): auth, boardsConfig, call(), db, FILES, myBoardId(), Reply, signedInCookie() (+1 more)
 
 ### Community 70 - "router.ts"
 Cohesion: 0.11
@@ -532,12 +532,12 @@ Cohesion: 0.09
 Nodes (22): runs-on, steps, default, description, options, type, bump_type, jobs (+14 more)
 
 ### Community 72 - "items-sql.ts"
-Cohesion: 0.13
-Nodes (14): rankCase(), refreshVocabSql(), SCALAR_FIELDS, VOCAB_RANK, vocabUnion(), correct(), db, get() (+6 more)
+Cohesion: 0.12
+Nodes (11): getHeroPool(), HeroPoolEntry, correct(), db, get(), insert(), mockRes(), SCHEMA (+3 more)
 
 ### Community 73 - "lib/shelves.ts"
 Cohesion: 0.12
-Nodes (21): handler(), STATIC_PAGES, getShelf(), getShelfPreview(), getShelves(), isShareableShelf(), parseJsonbField(), parseShelfSlug() (+13 more)
+Nodes (19): handler(), STATIC_PAGES, getShelf(), getShelfPreview(), getShelves(), isShareableShelf(), parseJsonbField(), rowToShelf() (+11 more)
 
 ### Community 74 - "storyline-share.spec.mts"
 Cohesion: 0.11
@@ -548,15 +548,15 @@ Cohesion: 0.29
 Nodes (18): clampDescription(), decodeSlugId(), getAppHtml(), handler(), ItemRow, metaTags(), PageMeta, parseSlug() (+10 more)
 
 ### Community 76 - "vite.config.mts"
-Cohesion: 0.12
-Nodes (18): vite@^8.2.2, vite, translatedPageInputs, baseTemplate(), addBootPreloads(), bootPreload(), escapeAttribute(), readBootUrls() (+10 more)
+Cohesion: 0.16
+Nodes (12): vite, translatedPageInputs, baseTemplate(), addImgCdnPreconnect(), cdnOrigin(), imgCdnPreconnect(), buildNav(), expandPageChrome() (+4 more)
 
 ### Community 77 - "submit-collection.ts"
-Cohesion: 0.10
-Nodes (24): COLLECTION_FIELD_MAX, FEEDBACK_MAX, FEEDBACK_REQUIRED_FIELDS, FEEDBACK_TYPES, FormBody, handleFeedback(), handler(), handleReport() (+16 more)
+Cohesion: 0.16
+Nodes (18): COLLECTION_FIELD_MAX, FEEDBACK_MAX, FEEDBACK_REQUIRED_FIELDS, FEEDBACK_TYPES, FormBody, handleFeedback(), handler(), handleReport() (+10 more)
 
 ### Community 78 - "TranquiloTopbar.ts"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (6): ACCOUNTS_PREVIEW_KEY, accountsEnabled(), accountsUiOn(), PreviewStorage, signInToken, memoryStorage()
 
 ### Community 79 - "steps"
@@ -568,39 +568,39 @@ Cohesion: 0.10
 Nodes (16): rawArtistFor(), RawCandidateRow, audited, CANONICALISED_FROM, canonicals, COMMIT, everCanonical(), fill (+8 more)
 
 ### Community 81 - "vercel-deployment-cleanup.ts"
-Cohesion: 0.14
-Nodes (14): authHeaders(), DELETABLE_STATES, deleteDeployment(), FetchFn, FetchResponse, handler(), HandlerOptions, listAllDeployments() (+6 more)
+Cohesion: 0.12
+Nodes (15): authHeaders(), DELETABLE_STATES, deleteDeployment(), FetchFn, FetchResponse, handler(), HandlerOptions, listAllDeployments() (+7 more)
 
-### Community 82 - "tea-voice-check.ts"
-Cohesion: 0.17
-Nodes (19): checkClaims(), checkCrossReferences(), CheckedItem, checkItem(), checkLinks(), checkPublication(), checkReadability(), checkRefusingHosts() (+11 more)
+### Community 82 - "live-sources.test.ts"
+Cohesion: 0.06
+Nodes (50): SOURCES, checkClaims(), checkCrossReferences(), CheckedItem, checkItem(), checkLinks(), checkPublication(), checkReadability() (+42 more)
 
 ### Community 83 - "profile_item_fill_rates.mts"
 Cohesion: 0.16
 Nodes (16): assertReadOnly(), COMPANION_QUERIES, FILL_EXCLUDED_COLUMNS, FILL_SQL, printReport(), profile(), Query, ROOT (+8 more)
 
 ### Community 84 - "og-slug-image-fetch-headers.test.ts"
-Cohesion: 0.24
-Nodes (8): fetchImageDataUri(), toCardDataUri(), MAX_ORIGIN_BYTES, sharp, imageResponse(), JPEG, stubFetch(), stubImageResponse()
+Cohesion: 0.28
+Nodes (6): MAX_ORIGIN_BYTES, sharp, imageResponse(), JPEG, stubFetch(), stubImageResponse()
 
-### Community 85 - "img-s3.ts"
+### Community 85 - "donations-flag.test.ts"
 Cohesion: 0.18
-Nodes (16): amzDateNow(), canonicalUriFor(), errorMessage(), getObject(), GetResult, hmac(), putObject(), PutResult (+8 more)
+Nodes (7): css, cssGateOn, GATED_ROUTES, PAGES, ROOT, routeGateOn, vercel
 
 ### Community 86 - "img-store.ts"
-Cohesion: 0.27
-Nodes (9): CacheHit, CdnBase, cdnUrlFor(), ImgCacheEntry, recordObject(), recordObjectSql(), resolveHit(), touchAndResolve() (+1 more)
+Cohesion: 0.26
+Nodes (10): CacheHit, CdnBase, cdnUrlFor(), configFromEnv(), ImgCacheEntry, recordObject(), recordObjectSql(), resolveHit() (+2 more)
 
 ### Community 87 - "i18n-completeness.test.ts"
-Cohesion: 0.15
-Nodes (19): PLACEHOLDER_PATTERN, DICTIONARIES, Dictionary, en, LocaleCode, ptBR, checkScreen(), KEYS (+11 more)
+Cohesion: 0.20
+Nodes (14): Dictionary, en, LocaleCode, ptBR, checkLocale(), describeGap(), Dictionary, dictionaryFor() (+6 more)
 
 ### Community 88 - "build_artist_canonical_map.mts"
 Cohesion: 0.11
 Nodes (18): Aliases, CanonicalGroup, ALIASES, allHeld, ArtistInfo, { artists }, byId, counts (+10 more)
 
 ### Community 90 - "subscribe.ts"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (13): createContact(), createStringProperty(), extractPropertyStringValue(), FIELD_MAX, getContact(), handler(), MergedContact, mergedContact() (+5 more)
 
 ### Community 91 - "artist-canonical.ts"
@@ -612,8 +612,8 @@ Cohesion: 0.14
 Nodes (15): parseToml(), parseValue(), stripComment(), TomlDocument, TomlTable, TomlValue, BOOT_URLS_OUTPUT_PATH, BROWSER_OUTPUT_PATH (+7 more)
 
 ### Community 93 - "base-template.mts"
-Cohesion: 0.10
-Nodes (26): localizedPagePath(), builtHtml(), __dirname, HANDLERS, ROOT, source(), built(), AVAILABLE (+18 more)
+Cohesion: 0.09
+Nodes (30): localizedPagePath(), builtHtml(), __dirname, HANDLERS, ROOT, source(), built(), __dirname (+22 more)
 
 ### Community 94 - "items-caller-errors.test.ts"
 Cohesion: 0.50
@@ -623,9 +623,9 @@ Nodes (4): db, get(), mockRes(), sentry
 Cohesion: 0.18
 Nodes (6): ARTWORK_VIEW_DWELL_MS, ArtworkViewHost, ArtworkViewTracker, ViewedItem, makeTracker(), Rec
 
-### Community 96 - "sourceLinks.ts"
-Cohesion: 0.19
-Nodes (14): csvField(), ExportService, institutionName(), isAggregatorSource(), museumByHost(), smithsonianMuseum(), SOURCE_IS_AGGREGATOR, SOURCE_LINK_LABELS (+6 more)
+### Community 96 - "items-budget-alerts.ts"
+Cohesion: 0.33
+Nodes (6): VISITOR_DENIED_COST_MIN, VISITORS_DENIED_MIN, BucketWording, checkItemsBudgetDenials(), DenialSummary, wordingFor()
 
 ### Community 97 - "ShareService"
 Cohesion: 0.25
@@ -655,17 +655,17 @@ Nodes (12): handler(), writeRateLimitOrRespond(), arePropsBounded(), bodyByteLen
 Cohesion: 0.14
 Nodes (15): SpellingCount, AUDIT, COMMIT, FROM_MAP, main(), MAP, PlanEntry, planFromCanonicalMap() (+7 more)
 
-### Community 104 - "Sql"
-Cohesion: 0.22
-Nodes (6): Sql, getHeroPool(), HeroPoolEntry, getMusicBuckets(), MusicBucket, MusicBucketRow
+### Community 104 - "setOfWorks.ts"
+Cohesion: 0.19
+Nodes (10): Sql, getMusicBuckets(), MusicBucket, MusicBucketRow, getSetOfWork(), getSetOfWorksIndex(), parseItemsField(), rowToSetOfWork() (+2 more)
 
 ### Community 105 - "bump-version.mts"
 Cohesion: 0.19
 Nodes (15): bump(), BUMP_TYPES, BumpType, currentVersion(), __dirname, git(), inferBumpType(), lastVersionTag() (+7 more)
 
-### Community 106 - "citation.ts"
-Cohesion: 0.27
-Nodes (12): abnt(), ABNT_MONTHS, apa(), CitableItem, CitationStyle, clean(), FORMATTERS, mla() (+4 more)
+### Community 106 - "boot-preload.test.ts"
+Cohesion: 0.31
+Nodes (5): addBootPreloads(), bootPreload(), escapeAttribute(), readBootUrls(), URLS_FILE
 
 ### Community 107 - "OverlayHistoryManager"
 Cohesion: 0.18
@@ -680,8 +680,8 @@ Cohesion: 0.23
 Nodes (10): AdmissionVerdict, DEFAULT_THRESHOLDS, fastPathMinRequests(), fastPathWindowSeconds(), markStored(), noteRequest(), thresholdFor(), touch() (+2 more)
 
 ### Community 110 - "img-visitor-rate-limit.ts"
-Cohesion: 0.19
-Nodes (8): acquireVisitorToken(), rateLimitOrRespond(), RateLimitResponse, RequestWithHeaders, retryAfterSeconds(), VisitorVerdict, fakeRes(), fakeSql()
+Cohesion: 0.13
+Nodes (12): acquireVisitorToken(), rateLimitOrRespond(), RateLimitResponse, RequestWithHeaders, retryAfterSeconds(), VisitorVerdict, failsSafeWithoutSecret(), visitorKey() (+4 more)
 
 ### Community 111 - "ulan-extract.ts"
 Cohesion: 0.27
@@ -708,8 +708,8 @@ Cohesion: 0.20
 Nodes (13): changedFiles(), __dirname, GROUPS, main(), PATH_RULES, PathRule, Plan, planFor() (+5 more)
 
 ### Community 117 - "errorState.ts"
-Cohesion: 0.23
-Nodes (10): IBRAM_TERMS_PAGES, ibramTermsPage(), LICENSE_LABELS, licenseLabel(), pickRandomErrorArt(), ErrorStateOptions, escapeHtml(), rateLimitedMessage() (+2 more)
+Cohesion: 0.09
+Nodes (14): IBRAM_TERMS_PAGES, ibramTermsPage(), LICENSE_LABELS, licenseLabel(), ERROR_ART, ErrorArtItem, pickRandomErrorArt(), ErrorStateOptions (+6 more)
 
 ### Community 118 - "ScrollTelemetry"
 Cohesion: 0.22
@@ -726,6 +726,10 @@ Nodes (8): ApiItem, db, get(), MockRes, mockRes(), SCHEMA, terms, TestSql
 ### Community 121 - "README.md"
 Cohesion: 0.15
 Nodes (8): 1. Quick Command Reference, 2. Non-Negotiable Hard Constraints, 3. Code Style & Conventions, 4. Git & Commit Hygiene, AGENTS.md — AI Assistant Guidelines, Naming convention, Reconstructing the order (why some of this is marked "best-effort"), sql/
+
+### Community 122 - "generate-coverage-badge.mts"
+Cohesion: 0.22
+Nodes (7): badge, BADGE_PATH, __dirname, pct, ROOT, summary, SUMMARY_PATH
 
 ### Community 123 - "body"
 Cohesion: 0.15
@@ -747,13 +751,17 @@ Nodes (12): 1. Core Technology Stack, 2. Module System & Code Formatting, 3. Har
 Cohesion: 0.17
 Nodes (6): CreateBody, found(), Lookup, MockRes, mockRes(), post()
 
+### Community 128 - "handler"
+Cohesion: 0.22
+Nodes (8): authorizationHeader(), encodeListingCursor(), handler(), keyedShapeName(), serializeManifestRow(), tierLimits(), get(), mockRes()
+
 ### Community 129 - "safeHttpUrl"
-Cohesion: 0.27
-Nodes (9): castWithSafeLinks(), parseJsonbField(), serializeCuratedText(), TeaVoicePublication, teaVoicePublication(), teaVoiceSources(), safeHttpUrl(), BOOK (+1 more)
+Cohesion: 0.22
+Nodes (11): castWithSafeLinks(), imgProxyUrl(), parseJsonbField(), serializeCuratedText(), serializeRow(), TeaVoicePublication, teaVoicePublication(), teaVoiceSources() (+3 more)
 
 ### Community 130 - "feed-shuffle-order.test.ts"
-Cohesion: 0.27
-Nodes (8): decodeListingCursor(), decodeShuffleCursor(), encodeShuffleCursor(), mac(), signCursor(), verifyCursor(), __dirname, walk()
+Cohesion: 0.24
+Nodes (8): declusterOrder(), violates(), declusterPageOrder(), isCollectiveAttribution(), isNamedMaker(), isRealArtist(), __dirname, walk()
 
 ### Community 131 - "Contributor Covenant Code of Conduct"
 Cohesion: 0.17
@@ -779,13 +787,17 @@ Nodes (3): domain, region, zone
 Cohesion: 0.26
 Nodes (3): ScrollDepthTracker, ScrollDepthTrackerHost, makeTracker()
 
-### Community 137 - "TranquiloAccountModal.ts"
-Cohesion: 0.38
-Nodes (10): closeAccountDialog(), dialogHtml(), el(), ensureDialog(), onAccountSignOut(), openAccountDialog(), render(), setAccountUser() (+2 more)
+### Community 137 - "print-link.spec.mts"
+Cohesion: 0.33
+Nodes (6): BASE, COUNTRY_OF_REGION, FixtureItem, openDetail(), quoteBody(), quoteRequests
 
-### Community 138 - "@vercel/node"
-Cohesion: 0.09
-Nodes (19): @vercel/node, auth, call(), cookiePair(), db, FILES, linkToken(), Reply (+11 more)
+### Community 138 - "auth-api.test.ts"
+Cohesion: 0.21
+Nodes (9): auth, call(), cookiePair(), db, FILES, linkToken(), Reply, signIn() (+1 more)
+
+### Community 139 - "items-vocab.ts"
+Cohesion: 0.47
+Nodes (5): rankCase(), refreshVocabSql(), SCALAR_FIELDS, VOCAB_RANK, vocabUnion()
 
 ### Community 140 - "Coding Conventions"
 Cohesion: 0.18
@@ -819,17 +831,13 @@ Nodes (10): dependencies, @neondatabase/serverless@^1.1.0, posthog-js@^1.433.5, 
 Cohesion: 0.22
 Nodes (6): AreaChange, AreaCounts, AREAS, compareToBaseline(), countWarningsByArea(), Diagnostic
 
-### Community 148 - "TranquiloExportModal.ts"
-Cohesion: 0.31
-Nodes (3): exportModalMarkup(), TranquiloExportModal, ITranquiloExportModalHost
-
 ### Community 149 - "introSlides.ts"
-Cohesion: 0.10
-Nodes (16): buildIntroSlideForFeed(), actionCard(), buildEmptyCollectionSlide(), buildIntroSlide(), h(), INSTITUTION_LABELS, institutionLabel(), institutionOptions() (+8 more)
+Cohesion: 0.20
+Nodes (9): buildIntroSlideForFeed(), actionCard(), buildEmptyCollectionSlide(), buildIntroSlide(), h(), INSTITUTION_LABELS, institutionLabel(), institutionOptions() (+1 more)
 
-### Community 150 - "robots.test.ts"
-Cohesion: 0.25
-Nodes (5): ALLOWED, BLOCKED, __dirname, GROUPS, TXT
+### Community 150 - "support-strip.spec.mts"
+Cohesion: 0.47
+Nodes (4): dialog(), openChooser(), save(), strip()
 
 ### Community 151 - "search-locale-api.test.ts"
 Cohesion: 0.22
@@ -839,9 +847,9 @@ Nodes (7): db, ids(), insert(), mockRes(), SCHEMA, Sql, term()
 Cohesion: 0.18
 Nodes (10): includeFiles, buildCommand, crons, devCommand, functions, api/v/[slug].ts, headers, outputDirectory (+2 more)
 
-### Community 153 - "img-origin-fetch.test.ts"
-Cohesion: 0.33
-Nodes (4): addressRefused(), assertPublicResolution(), lookupWithin(), JPEG
+### Community 153 - "feedback-endpoint.test.ts"
+Cohesion: 0.40
+Nodes (3): mockRes(), post(), VALID_COLLECTION
 
 ### Community 154 - "updates"
 Cohesion: 0.20
@@ -851,13 +859,17 @@ Nodes (9): dependency-name, versions, interval, updates, directory, ignore, pack
 Cohesion: 0.27
 Nodes (6): ADDRESSES, QuoteAddress, quoteAddressFor(), QuoteInput, quotePrint(), base
 
-### Community 156 - "isPublicIPv6"
-Cohesion: 0.38
-Nodes (6): embeddedIPv4(), ipv4ToInt(), isPublicAddress(), isPublicIPv4(), isPublicIPv6(), parseIPv6Groups()
+### Community 156 - "submit-locale.test.ts"
+Cohesion: 0.40
+Nodes (3): FORMS, mockRes(), post()
 
 ### Community 157 - "institution-names.ts"
 Cohesion: 0.33
 Nodes (8): INSTITUTION_NAMES, institutionName(), museumByHost(), SMITHSONIAN_MUSEUMS, smithsonianMuseum(), TAINACAN_MUSEUMS, SMITHSONIAN_MUSEUMS, TAINACAN_MUSEUMS
+
+### Community 158 - "img-origin-failures.test.ts"
+Cohesion: 0.20
+Nodes (3): parseRetryAfter(), startFakeOrigin(), JPEG
 
 ### Community 159 - "generate-humans-txt.mts"
 Cohesion: 0.27
@@ -868,8 +880,8 @@ Cohesion: 0.33
 Nodes (5): CRON, crons, __dirname, monitored, UNMONITORED
 
 ### Community 161 - "backup-restore-fidelity.test.ts"
-Cohesion: 0.10
-Nodes (13): _ARRAYS, __dirname, JSONB, RESTORE_COLUMNS, ROOT, SAMPLE, schemaFailures, appSource (+5 more)
+Cohesion: 0.20
+Nodes (7): _ARRAYS, __dirname, JSONB, RESTORE_COLUMNS, ROOT, SAMPLE, schemaFailures
 
 ### Community 162 - "caption-basic-api.test.ts"
 Cohesion: 0.20
@@ -895,9 +907,9 @@ Nodes (3): facetClauses(), FACETS, build()
 Cohesion: 0.40
 Nodes (3): queries, ROW, rows
 
-### Community 169 - "live-sources.test.ts"
-Cohesion: 0.28
-Nodes (6): SOURCES, INSTITUTION_HOSTS, EXPORT_SOURCE_NAMES, LIVE_SOURCE_IDS, LIVE_SOURCES, __dirname
+### Community 168 - "no-analytics.spec.mts"
+Cohesion: 0.67
+Nodes (3): __dirname, readWithImports(), resolveImportPath()
 
 ### Community 172 - "search-locale-refresh.test.ts"
 Cohesion: 0.32
@@ -920,7 +932,7 @@ Cohesion: 0.29
 Nodes (6): EXTERNAL_IDS_MIGRATION, MIGRATION, moved(), SERVED_CAPTURE_MIGRATION, Sql, updatedAt()
 
 ### Community 178 - "backup-verify-readback.test.ts"
-Cohesion: 0.38
+Cohesion: 0.47
 Nodes (3): fakeGitHub(), gzB64(), response()
 
 ### Community 184 - "contact_links"
@@ -932,7 +944,7 @@ Cohesion: 0.33
 Nodes (6): CLOUDGEAR_SHA, GH_TOKEN, PR_BRANCH, PR_NUMBER, PR_TITLE, env
 
 ### Community 188 - "category-pages.ts"
-Cohesion: 0.20
+Cohesion: 0.17
 Nodes (7): CATEGORY_COVERS, CATEGORY_PAGES, categoryFromPageSlug(), EXCLUDED_CATEGORIES, slugify(), call(), fakeRes()
 
 ### Community 192 - "items-manifest-columns.test.ts"
@@ -953,23 +965,23 @@ Nodes (3): StorylineTier, Narrative, Structural
 
 ## Knowledge Gaps
 - **5 isolated node(s):** `Narrative`, `Structural`, `Hero`, `Rule`, `RFC-5322`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1645 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1647 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `SearchControllerHost`, `items-rate-limit.ts`, `ItemsApiClient.ts`, `ref_node_path`, `TranquiloStorylineMode`, `db-backup.ts`, `print-quote-api.ts`, `wikidata-client.ts`, `auth.ts`, `api-keys.ts`, `ref_node_url`, `CollectionStore`, `[tier].ts`, `ref_node_fs`, `logic.ts`, `lib/patreon.ts`, `i18n/index.ts`, `items.ts`, `vocabulary-labels.ts`, `package.json`, `translation_coverage.mts`, `items-abuse-alert.test.ts`, `boards-api.ts`, `img-object-key.ts`, `t`, `reportError`, `community-partial.mts`, `app.ts`, `verify_feed_fixtures.mts`, `translations.ts`, `posthog.ts`, `health-check.ts`, `check_vibe_tag_batch.mts`, `callApi`, `img-fetch-guard.ts`, `cloudgear.mts`, `ItemsApiClient`, `FilterState`, `master-dims.ts`, `warm-image-cache.test.ts`, `accountAuth.ts`, `sitemap.ts`, `router.ts`, `items-sql.ts`, `lib/shelves.ts`, `vite.config.mts`, `submit-collection.ts`, `TranquiloTopbar.ts`, `backfill_artist_raw.mts`, `vercel-deployment-cleanup.ts`, `tea-voice-check.ts`, `profile_item_fill_rates.mts`, `og-slug-image-fetch-headers.test.ts`, `img-s3.ts`, `img-store.ts`, `i18n-completeness.test.ts`, `category-pages.ts`, `subscribe.ts`, `artist-canonical.ts`, `generate-config.mts`, `base-template.mts`, `items-caller-errors.test.ts`, `ArtworkViewTracker`, `sourceLinks.ts`, `ShareService`, `captured-facts.ts`, `client-ip.ts`, `Sql`, `OverlayHistoryManager`, `filterUrl.ts`, `img-admission.ts`, `img-visitor-rate-limit.ts`, `ulan-extract.ts`, `translation-coverage-api.test.ts`, `artist-profiles.ts`, `errorState.ts`, `ScrollTelemetry`, `share-links.test.ts`, `term-translations-api.test.ts`, `caption-basic.ts`, `subscribe-unsubscribed.test.ts`, `print-region.test.ts`, `safeHttpUrl`, `feed-shuffle-order.test.ts`, `most-viewed.ts`, `ScrollDepthTracker`, `@vercel/node`, `blob-ops.ts`, `signup-alerts.test.ts`, `request-origin.ts`, `source-health.ts`, `lint-baseline.mts`, `introSlides.ts`, `robots.test.ts`, `search-locale-api.test.ts`, `img-origin-fetch.test.ts`, `gelato-quote.ts`, `institution-names.ts`, `img-origin-failures.test.ts`, `cron-sentry-flush.test.ts`, `backup-restore-fidelity.test.ts`, `caption-basic-api.test.ts`, `items-listing.test.ts`, `facetClauses`, `items-detail-shape.test.ts`, `items-edge-cache.test.ts`, `live-sources.test.ts`, `search-locale-refresh.test.ts`, `items-updated-at.test.ts`, `backup-verify-readback.test.ts`, `img-cdn-hit-cache.test.ts`, `set-of-works-chip.test.ts`, `write-endpoints-guard.test.ts`, `category-pages.ts`, `items-manifest-columns.test.ts`, `fakeRes`, `restore-drill-reminder.test.ts`, `discover-share-page.test.ts`, `slug-page-query-params.test.ts`, `cron-dispatcher.test.ts`?**
-  _High betweenness centrality (0.319) - this node is a cross-community bridge._
+- **Why does `vitest` connect `ref_node_fs` to `SearchControllerHost`, `items-rate-limit.ts`, `TranquiloShelvesMode.ts`, `ItemsApiClient.ts`, `on`, `ref_node_path`, `db-backup.ts`, `print-quote-api.ts`, `wikidata-client.ts`, `auth.ts`, `img-warm.ts`, `api-keys.ts`, `ref_node_url`, `CollectionStore`, `img-origin-fetch.ts`, `[tier].ts`, `logic.ts`, `lib/patreon.ts`, `i18n/index.ts`, `items.ts`, `vocabulary-labels.ts`, `package.json`, `translation_coverage.mts`, `on`, `boards-api.ts`, `img-s3.ts`, `t`, `reportError`, `community-partial.mts`, `app.ts`, `verify_feed_fixtures.mts`, `translations.ts`, `posthog.ts`, `health-check.ts`, `check_vibe_tag_batch.mts`, `lib/storylines.ts`, `img-fetch-guard.ts`, `cloudgear.mts`, `ItemsApiClient`, `FilterState`, `master-dims.ts`, `TranquiloPatreonLink.ts`, `TranquiloAccountModal.ts`, `boards-api.test.ts`, `router.ts`, `items-sql.ts`, `lib/shelves.ts`, `vite.config.mts`, `submit-collection.ts`, `TranquiloTopbar.ts`, `backfill_artist_raw.mts`, `vercel-deployment-cleanup.ts`, `live-sources.test.ts`, `profile_item_fill_rates.mts`, `og-slug-image-fetch-headers.test.ts`, `donations-flag.test.ts`, `img-store.ts`, `i18n-completeness.test.ts`, `subscribe.ts`, `artist-canonical.ts`, `generate-config.mts`, `base-template.mts`, `items-caller-errors.test.ts`, `ArtworkViewTracker`, `items-budget-alerts.ts`, `ShareService`, `captured-facts.ts`, `client-ip.ts`, `setOfWorks.ts`, `boot-preload.test.ts`, `OverlayHistoryManager`, `filterUrl.ts`, `img-admission.ts`, `img-visitor-rate-limit.ts`, `ulan-extract.ts`, `translation-coverage-api.test.ts`, `artist-profiles.ts`, `errorState.ts`, `ScrollTelemetry`, `share-links.test.ts`, `term-translations-api.test.ts`, `caption-basic.ts`, `subscribe-unsubscribed.test.ts`, `handler`, `safeHttpUrl`, `feed-shuffle-order.test.ts`, `most-viewed.ts`, `ScrollDepthTracker`, `auth-api.test.ts`, `blob-ops.ts`, `signup-alerts.test.ts`, `request-origin.ts`, `source-health.ts`, `lint-baseline.mts`, `introSlides.ts`, `search-locale-api.test.ts`, `feedback-endpoint.test.ts`, `gelato-quote.ts`, `submit-locale.test.ts`, `institution-names.ts`, `img-origin-failures.test.ts`, `cron-sentry-flush.test.ts`, `backup-restore-fidelity.test.ts`, `caption-basic-api.test.ts`, `items-listing.test.ts`, `facetClauses`, `items-detail-shape.test.ts`, `search-locale-refresh.test.ts`, `items-updated-at.test.ts`, `backup-verify-readback.test.ts`, `img-cdn-hit-cache.test.ts`, `set-of-works-chip.test.ts`, `write-endpoints-guard.test.ts`, `category-pages.ts`, `items-manifest-columns.test.ts`, `fakeRes`, `restore-drill-reminder.test.ts`, `discover-share-page.test.ts`, `slug-page-query-params.test.ts`, `cron-dispatcher.test.ts`?**
+  _High betweenness centrality (0.314) - this node is a cross-community bridge._
 - **What connects `Narrative`, `Structural`, `Hero` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SearchControllerHost` be split into smaller, more focused modules?**
-  _Cohesion score 0.06784260515603799 - nodes in this community are weakly interconnected._
-- **Why does `Item` connect `Item` to `Item`, `TranquiloShelvesMode.ts`, `ItemsApiClient.ts`, `TranquiloStorylineMode`, `logic.ts`, `vitest`, `createSlideBuilder`, `t`, `escapeHtml`, `app.ts`, `verify_feed_fixtures.mts`, `TranquiloLightbox`, `sourceLinks.ts`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+  _Cohesion score 0.06377151799687011 - nodes in this community are weakly interconnected._
+- **Why does `Item` connect `Item` to `TranquiloShelvesMode.ts`, `ItemsApiClient.ts`, `TranquiloStorylineMode`, `ref_node_fs`, `logic.ts`, `TranquiloShelfMode`, `createSlideBuilder`, `t`, `escapeHtml`, `app.ts`, `verify_feed_fixtures.mts`, `TranquiloLightbox`, `ItemsApiClient`, `TranquiloLightbox.ts`, `live-sources.test.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `Item` be split into smaller, more focused modules?**
-  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
-- **Why does `ItemsApiClient` connect `ItemsApiClient` to `ItemsApiClient.ts`, `.start`, `app.ts`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.06299603174603174 - nodes in this community are weakly interconnected._
+- **Why does `t()` connect `t` to `SearchControllerHost`, `Item`, `TranquiloShelvesMode.ts`, `on`, `.start`, `TranquiloStorylineMode`, `TranquiloTopbar`, `i18n/index.ts`, `TranquiloSearchBar`, `on`, `createSlideBuilder`, `escapeHtml`, `community-partial.mts`, `app.ts`, `TranquiloLightbox`, `TranquiloSupportStrip.ts`, `TranquiloTopbar.ts`, `TranquiloPatreonLink.ts`, `TranquiloAccountModal.ts`, `TranquiloLightbox.ts`, `live-sources.test.ts`, `ShareService`, `errorState.ts`, `TranquiloUpsellToast`, `introSlides.ts`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `items-rate-limit.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06748911465892599 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05819209039548023 - nodes in this community are weakly interconnected._
