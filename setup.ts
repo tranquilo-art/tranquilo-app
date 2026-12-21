@@ -52,8 +52,7 @@ const $functions = async () => {
     });
 
   const router = new FunctionRouter("aws", {
-    cert,
-    authenticated: "none",
+    authenticated: "iam",
     mode: "remote",
     region,
     optionalEnv: [
@@ -124,8 +123,11 @@ const $functions = async () => {
     })
   ;
 
-  router.listen();
-}
+  const cdn = new CDN("aws", cert, { webAcl: true, router, methodRouting: "function" });
+  await cdn.url();
+
+  return cdn;
+};
 
 const $cdn = async () => {
   const dns = new DNS("gandi", `cdn.prod.${domain}`, { zone });
