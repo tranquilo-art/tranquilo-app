@@ -2,8 +2,8 @@ name: Fetch cloudgear
 description: Clone the pinned cloudgear commit and link its packages into node_modules
 inputs:
   sha:
-    description: Pinned cloudgear commit
-    required: true
+    description: Pinned cloudgear commit; bump deliberately
+    default: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
 runs:
   using: composite
   steps:
@@ -16,5 +16,5 @@ runs:
         (cd "$RUNNER_TEMP/cloudgear" && bun install --frozen-lockfile --ignore-scripts)
         mkdir -p node_modules/@cloudgear
         for pkg in "$RUNNER_TEMP"/cloudgear/ts/packages/*/; do
-          ln -sfn "${pkg%/}" "node_modules/@cloudgear/$(basename "$pkg")"
+          [ -f "${pkg}package.json" ] && ln -sfn "${pkg%/}" "node_modules/@cloudgear/$(basename "$pkg")"
         done

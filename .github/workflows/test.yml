@@ -71,8 +71,6 @@ jobs:
       # Pinned cloudgear commit; bump deliberately.
       - name: Fetch cloudgear
         uses: ./.github/actions/cloudgear
-        with:
-          sha: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
       # cloudgear sources need a non-DOM lib; check setup.ts separately.
       - name: typecheck
         run: |
@@ -142,8 +140,6 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Fetch cloudgear
         uses: ./.github/actions/cloudgear
-        with:
-          sha: f0b5c88d56ac89b69462c1bebace3c36ecea7ea7
       - run: bunx playwright install --with-deps chromium
       - run: bun run build
       - run: bunx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
