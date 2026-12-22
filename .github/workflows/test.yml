@@ -71,12 +71,13 @@ jobs:
       # Pinned cloudgear commit; bump deliberately.
       - name: Fetch cloudgear
         uses: ./.github/actions/cloudgear
-      # setup.ts is outside the root tsconfig; it is checked separately below.
       - name: typecheck
         run: |
           cat > tsconfig.ci.json <<EOF
           { "extends": "./tsconfig.json", "exclude": ["setup.ts"] }
           EOF
+          # setup.ts is outside the root tsconfig; this checks it, and that the
+          # hand-written CloudgearApi type matches what $api returns.
           cat > tsconfig.ci-setup.json <<EOF
           {
             "extends": "./tsconfig.json",
@@ -85,7 +86,7 @@ jobs:
               "types": ["bun"],
               "paths": { "@cloudgear/*": ["$RUNNER_TEMP/cloudgear/ts/packages/*"] }
             },
-            "include": ["setup.ts"]
+            "include": ["setup.ts", "types/cloudgear-api-check.ts", "src/vite-env.d.ts"]
           }
           EOF
           bun run generate-config
