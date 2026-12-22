@@ -71,4 +71,5 @@ tsconfig.ci.json
 tsconfig.ci-setup.json
 
 # graphify rebuilds these
-graphify-out/
+graphify-out/cache/
+graphify-out/.graphify_*
