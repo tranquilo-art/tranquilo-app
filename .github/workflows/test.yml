@@ -71,7 +71,7 @@ jobs:
       # Pinned cloudgear commit; bump deliberately.
       - name: Fetch cloudgear
         uses: ./.github/actions/cloudgear
-      # cloudgear sources need a non-DOM lib; check setup.ts separately.
+      # setup.ts is outside the root tsconfig; it is checked separately below.
       - name: typecheck
         run: |
           cat > tsconfig.ci.json <<EOF
@@ -142,8 +142,6 @@ jobs:
         with:
           bun-version: "1.3.11"
       - run: bun install --frozen-lockfile
-      - name: Fetch cloudgear
-        uses: ./.github/actions/cloudgear
       - run: bunx playwright install --with-deps chromium
       - run: bun run build
       - run: bunx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
