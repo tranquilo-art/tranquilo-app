@@ -49,7 +49,11 @@ import { getShelves } from "../lib/shelves.ts";
 // ?shape=storylines/storyline and ?shape=set_of_works/set_of_work reuse
 // this handler instead of dedicated endpoints -- Vercel Hobby's
 // 12-function cap.
-import { getStoryline, getStorylineIndex } from "../lib/storylines.ts";
+import {
+  getStoryline,
+  getStorylineIndex,
+  getVisibleStorylineKeys,
+} from "../lib/storylines.ts";
 import { loadCoverage } from "../lib/translation-coverage.ts";
 import {
   parseLocaleParam,
@@ -761,7 +765,14 @@ function detailQuery(params: QueryParams): BuiltQuery {
   };
 }
 
-function buildQuery(params: QueryParams): BuiltQuery {
+interface QueryContext {
+  storylineKeys?: { sources: string[]; nativeIds: string[] };
+}
+
+function buildQuery(
+  params: QueryParams,
+  context: QueryContext = {},
+): BuiltQuery {
   const shape = scalar(params.shape);
   const counting = shape === "count";
 
@@ -890,8 +901,9 @@ function buildQuery(params: QueryParams): BuiltQuery {
   }
 
   if (scalar(params.has_storyline) === "1") {
+    const keys = context.storylineKeys ?? { sources: [], nativeIds: [] };
     where.push(
-      "storyline_ids IS NOT NULL AND array_length(storyline_ids, 1) > 0",
+      `(source, native_id) IN (SELECT * FROM unnest(${bind(keys.sources)}::text[], ${bind(keys.nativeIds)}::text[]))`,
     );
   }
 
@@ -1202,7 +1214,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const query = buildQuery(params);
+    const query = buildQuery(params, {
+      storylineKeys:
+        scalar(params.has_storyline) === "1"
+          ? await getVisibleStorylineKeys(client)
+          : undefined,
+    });
 
     if (query.empty || query.text === null) {
       res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");

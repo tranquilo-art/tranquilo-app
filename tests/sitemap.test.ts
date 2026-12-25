@@ -54,7 +54,15 @@ beforeAll(async () => {
   }
   await db.sql.query(
     `INSERT INTO storylines (id, title, type, tier, cover_item_id, intro_caption, items)
-     VALUES ('birds-of-a-feather', 'Birds', 'theme', 'structural', '1', 'Intro', '[]'::jsonb)`,
+     VALUES ('birds-of-a-feather', 'Birds', 'theme', 'structural', '140408', 'Intro', $1::jsonb),
+            ('lone-bird', 'Lone', 'theme', 'structural', '140408', 'Intro', $2::jsonb)`,
+    [
+      JSON.stringify([
+        { id: "140408", source: "cleveland", position: 1 },
+        { id: "451725", source: "cleveland", position: 2 },
+      ]),
+      JSON.stringify([{ id: "140408", source: "cleveland", position: 1 }]),
+    ],
   );
 });
 afterAll(async () => {
@@ -103,6 +111,12 @@ describe("/sitemap.xml", () => {
   it("lists storylines", async () => {
     expect(locs((await get()).body)).toContain(
       "https://tranquilo.art/s/birds-of-a-feather",
+    );
+  });
+
+  it("leaves out a storyline with fewer than two live chapters", async () => {
+    expect(locs((await get()).body)).not.toContain(
+      "https://tranquilo.art/s/lone-bird",
     );
   });
 
