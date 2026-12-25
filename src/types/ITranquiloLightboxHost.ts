@@ -14,7 +14,6 @@ export interface ITranquiloLightboxHost {
     item: Item,
     tier: string,
   ): ImageState;
-  applyNudityGate(frame: HTMLElement, item: Item): void;
   sampleArtworkColor(item: Item, callback: (tint: string | null) => void): void;
   trackEvent(name: string, props: Record<string, unknown>): void;
   sourceLinkLabel(item: Item): string;

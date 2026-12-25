@@ -35,8 +35,7 @@
 }
 /* Way out to the source institution's own copy. Sits at the bottom, not
    beside the close button, so the two read as different kinds of control.
-   Hidden while zoomed and while the nudity gate is up -- an ungated route
-   to a gated image would make the gate decorative. */
+   Hidden while zoomed, when the image is being read. */
 .lightbox-source-link{
   position:absolute;
   bottom:22px;
@@ -86,10 +85,9 @@
    without this the `hidden` attribute on #lightboxSourceLink does nothing at
    all and an empty pill renders before the first item is loaded into it. */
 .lightbox-source-link[hidden]{ display:none; }
-/* `hidden` is on the element until openLightbox() fills it in; these two states
-   are transient, so they hide it without fighting that attribute. */
-.lightbox.zoomed .lightbox-source-link,
-.lightbox.nudity-gated .lightbox-source-link{
+/* `hidden` is on the element until openLightbox() fills it in; zoom is
+   transient, so it hides the link without fighting that attribute. */
+.lightbox.zoomed .lightbox-source-link{
   opacity:0;
   pointer-events:none;
 }
@@ -101,8 +99,6 @@
 .lightbox-close{
   position:absolute;
   top:20px; right:20px;
-  /* Must stay above .nudity-gate-overlay (z-index:2) so the lightbox can
-     still be closed while an image is gated. */
   z-index:3;
   background:none;
   border:1px solid rgba(255,255,255,0.3);
@@ -138,11 +134,9 @@
   pointer-events:none;
 }
 .lightbox.upgrading .lightbox-upgrading{ display:flex; }
-/* Hidden while zoomed and while gated, for the same reasons the source link is:
-   a zoomed image is being read, and a gated one should not advertise that a
-   sharper version is arriving. */
-.lightbox.zoomed .lightbox-upgrading,
-.lightbox.nudity-gated .lightbox-upgrading{ display:none; }
+/* Hidden while zoomed, for the same reason the source link is: a zoomed
+   image is being read. */
+.lightbox.zoomed .lightbox-upgrading{ display:none; }
 
 .lightbox-spinner{
   width:11px; height:11px;

@@ -238,9 +238,6 @@
    here -- a large image reading as tappable is the convention the feed already
    set, and the cursor carries it. */
 .storyline-chapter-frame img{ cursor:zoom-in; }
-/* Gated artwork must not be zoomable before it is revealed: the click handler
-   bails, and this stops the cursor promising otherwise. */
-.storyline-chapter-frame.nudity-gated img{ cursor:default; }
 .storyline-chapter-caption{
   font-family:var(--sans);
   font-weight:300;

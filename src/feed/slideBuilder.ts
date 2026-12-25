@@ -2,7 +2,7 @@
 // app.js. Not a custom element -- called as plain functions via
 // createSlideBuilder() below, consumed the same way by <tranquilo-feed>.
 //
-// wireArtworkImageState()/applyNudityGate()/sampleArtworkColor() are used
+// wireArtworkImageState()/sampleArtworkColor() are used
 // well beyond the feed -- the lightbox, detail modal, storyline mode and
 // shelves all call them too, so they stay exported here rather than
 // three-times-duplicated.
@@ -108,10 +108,6 @@ const IMAGE_LOAD_TIMEOUT_MS = 8000;
 
 const IMAGE_ERROR_SVG =
   '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
-// Nudity tap-to-reveal gate, scoped strictly to items where
-// category === "Photography" AND contains_nudity === true.
-const NUDITY_GATE_SVG =
-  '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 const TWIST_SVG =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>';
 const STORYLINE_SVG =
@@ -198,32 +194,6 @@ export function createSlideBuilder(
       index: idx + 1,
       total: setOfWork.items.length,
     });
-  }
-
-  function itemNeedsNudityGate(item: Item | null | undefined): boolean {
-    return (
-      !!item && item.category === "Photography" && item.contains_nudity === true
-    );
-  }
-
-  function applyNudityGate(
-    frame: HTMLElement,
-    item: Item,
-    compact?: boolean,
-  ): void {
-    if (!itemNeedsNudityGate(item)) return;
-    frame.classList.add("nudity-gated");
-    const overlay = document.createElement("button");
-    overlay.type = "button";
-    overlay.className = `nudity-gate-overlay${compact ? " compact" : ""}`;
-    overlay.setAttribute("aria-label", t("slide.nudity.label"));
-    overlay.innerHTML = `${NUDITY_GATE_SVG}<span>${escapeHtml(t("slide.nudity.line1"))}<br>${escapeHtml(t("slide.nudity.line2"))}</span>`;
-    overlay.addEventListener("click", (e) => {
-      e.stopPropagation();
-      frame.classList.remove("nudity-gated");
-      overlay.remove();
-    });
-    frame.appendChild(overlay);
   }
 
   // source:id:tier already reported this page load -- dedups analytics and
@@ -466,7 +436,6 @@ export function createSlideBuilder(
       img.height = item.img_height;
     }
     frame.appendChild(img);
-    applyNudityGate(frame, item);
 
     const imageState = wireArtworkImageState(
       frame,
@@ -608,8 +577,6 @@ ${setOfWork ? `<button class="set-of-works-chip" type="button">${SET_OF_WORKS_SV
     buildSlide,
     wireArtworkImageState,
     sampleArtworkColor,
-    itemNeedsNudityGate,
-    applyNudityGate,
     storylineFor,
     storylinePositionLabel,
     setOfWorkFor,

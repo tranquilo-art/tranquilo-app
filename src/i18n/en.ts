@@ -60,9 +60,6 @@ export const en = {
   "common.untitled": "Untitled",
 
   // Feed slides (src/feed/slideBuilder.ts).
-  "slide.nudity.label": "This image may contain nudity. Tap to reveal.",
-  "slide.nudity.line1": "May contain nudity",
-  "slide.nudity.line2": "Tap to reveal",
   "slide.imageError": "Couldn’t load image — tap to retry",
   // {position} is slide.position, e.g. "3 of 13".
   "slide.storylineChip": "Storyline · {position}",

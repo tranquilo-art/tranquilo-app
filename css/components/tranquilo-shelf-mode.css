@@ -84,11 +84,6 @@
   display:block;
   box-shadow:0 10px 24px -14px rgba(0,0,0,0.6);
 }
-.shelf-mode-card .nudity-gate-overlay{
-  inset:0 0 auto 0;
-  aspect-ratio:1;
-  border-radius:6px;
-}
 .shelf-mode-card-title{
   display:block;
   margin-top:6px;

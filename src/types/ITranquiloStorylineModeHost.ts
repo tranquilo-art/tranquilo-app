@@ -20,7 +20,6 @@ export interface ITranquiloStorylineModeHost {
   // storyline's own full content instead of its chapter items.
   getStorylineDetail(id: string): Storyline | undefined;
   resolveStorylineDetail(id: string): Promise<Storyline | null>;
-  applyNudityGate(frame: HTMLElement, item: Item, compact?: boolean): void;
   trackEvent(name: string, props: Record<string, unknown>): void;
   openLightbox(src: string, alt: string, item: Item): void;
   shareStoryline(storyline: Storyline): void;

@@ -43,9 +43,6 @@ export const ptBR: Dictionary = {
 
   "common.untitled": "Sem título",
 
-  "slide.nudity.label": "Esta imagem pode conter nudez. Toque para ver.",
-  "slide.nudity.line1": "Pode conter nudez",
-  "slide.nudity.line2": "Toque para ver",
   "slide.imageError":
     "Não foi possível carregar a imagem — toque para tentar de novo",
   "slide.storylineChip": "Narrativa · {position}",

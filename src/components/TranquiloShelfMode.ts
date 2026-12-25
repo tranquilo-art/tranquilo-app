@@ -242,7 +242,6 @@ export class TranquiloShelfMode extends HTMLElement {
       card.className = "shelf-mode-card";
       const title = item.title || "Untitled";
       card.innerHTML = `<img src="${escapeHtml(item.img)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async"><span class="shelf-mode-card-title">${escapeHtml(title)}</span>`;
-      host.applyNudityGate(card, item, true);
       on(card, () => {
         this.hide();
         host.openDetailModal(item, { items: this.items, index });
