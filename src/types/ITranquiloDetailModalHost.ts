@@ -24,7 +24,6 @@ export interface ITranquiloDetailModalHost {
     item: Item,
     tier: string,
   ): ImageState;
-  applyNudityGate(frame: HTMLElement, item: Item): void;
   sampleArtworkColor(item: Item, callback: (tint: string | null) => void): void;
   storylineFor(item: Item): StorylineIndexEntry | null;
   storylinePositionLabel(item: Item, storyline: StorylineIndexEntry): string;

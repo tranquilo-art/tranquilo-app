@@ -232,12 +232,6 @@ export class TranquiloLightbox extends HTMLElement {
     // measures.
     host.trackEvent("lightbox_open", { id: item?.id, source: item?.source });
     this.style.backgroundColor = "";
-    // Fresh gate state per open -- a prior item's revealed/gated class
-    // must never carry over into this persistent element.
-    this.classList.remove("nudity-gated");
-    const staleGate = this.querySelector(".nudity-gate-overlay");
-    staleGate?.remove();
-    if (item) host.applyNudityGate(this, item);
     this.resetZoomState(false);
     if (item) {
       host.sampleArtworkColor(item, (tint) => {

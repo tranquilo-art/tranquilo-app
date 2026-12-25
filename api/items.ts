@@ -342,7 +342,7 @@ function keyedShapeName(query: BuiltQuery): string {
 // The order manifest -- every live item, but only the fields needed
 // before the client has decided what to show (declusterOrder()'s two
 // constraints, the five facets, storyline/set-of-work chip flags, the
-// nudity gate, the twist flag). Search stays server-side (?q=) rather
+// twist flag). Search stays server-side (?q=) rather
 // than joining the manifest, since matchesQuery() needs most of the
 // payload anyway. ~259KB raw / 20KB gzipped vs. the full 1.85MB/266KB.
 //

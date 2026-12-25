@@ -474,9 +474,6 @@ class TranquiloApp {
     const lightboxHost: ITranquiloLightboxHost = {
       wireArtworkImageState: (frame, skeleton, img, src, item, tier) =>
         wireArtworkImageState(frame, skeleton, img, src, item, tier),
-      applyNudityGate: (frame, item) => {
-        applyNudityGate(frame, item);
-      },
       sampleArtworkColor: (item, callback) => {
         sampleArtworkColor(item, callback);
       },
@@ -496,9 +493,6 @@ class TranquiloApp {
     const detailModalHost: ITranquiloDetailModalHost = {
       wireArtworkImageState: (frame, skeleton, img, src, item, tier) =>
         wireArtworkImageState(frame, skeleton, img, src, item, tier),
-      applyNudityGate: (frame, item) => {
-        applyNudityGate(frame, item);
-      },
       sampleArtworkColor: (item, callback) => {
         sampleArtworkColor(item, callback);
       },
@@ -565,9 +559,6 @@ class TranquiloApp {
       resolveItemsByKeys: (keys: string[]) => resolveItemsByKeys(keys),
       getStorylineDetail: (id) => storylineDetailById[id],
       resolveStorylineDetail: (id) => resolveStorylineDetail(id),
-      applyNudityGate: (frame, item, compact) => {
-        applyNudityGate(frame, item, compact);
-      },
       trackEvent: (name, props) => {
         trackEvent(name, props);
       },
@@ -600,9 +591,6 @@ class TranquiloApp {
       resolveItemsByKeys: (keys: string[]) => resolveItemsByKeys(keys),
       getSetOfWorkDetail: (id) => setOfWorkDetailById[id],
       resolveSetOfWorkDetail: (id) => resolveSetOfWorkDetail(id),
-      applyNudityGate: (frame, item, compact) => {
-        applyNudityGate(frame, item, compact);
-      },
       trackEvent: (name, props) => {
         trackEvent(name, props);
       },
@@ -638,9 +626,6 @@ class TranquiloApp {
         absorbPage(rows as Parameters<typeof absorbPage>[0]),
       resolveItemsByIds: (ids) => resolveItemsByIds(ids),
       hydrateItems: (items) => hydrateItems(items),
-      applyNudityGate: (frame, item, compact) => {
-        applyNudityGate(frame, item, compact);
-      },
       storylineIndex: () => storylineIndex,
       openStoryline: (storylineId) => {
         storylineReturnEl = shelvesModeEl;
@@ -673,9 +658,6 @@ class TranquiloApp {
         absorbPage(rows as Parameters<typeof absorbPage>[0]),
       resolveItemsByIds: (ids) => resolveItemsByIds(ids),
       hydrateItems: (items) => hydrateItems(items),
-      applyNudityGate: (frame, item, compact) => {
-        applyNudityGate(frame, item, compact);
-      },
       trackEvent: (name, props) => {
         trackEvent(name, props);
       },
@@ -862,7 +844,6 @@ class TranquiloApp {
     const buildSlideContents = slideBuilder.buildSlideContents;
     const wireArtworkImageState = slideBuilder.wireArtworkImageState;
     const sampleArtworkColor = slideBuilder.sampleArtworkColor;
-    const applyNudityGate = slideBuilder.applyNudityGate;
     const storylineFor = slideBuilder.storylineFor;
     const storylinePositionLabel = slideBuilder.storylinePositionLabel;
     const setOfWorkFor = slideBuilder.setOfWorkFor;

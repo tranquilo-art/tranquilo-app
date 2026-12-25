@@ -268,7 +268,6 @@ export class TranquiloShelvesMode extends HTMLElement {
           ? `<div class="shelf-item-subtitle">${storyline.items.length} works</div>`
           : ""
       }`;
-      host.applyNudityGate(btn, item, true);
       on(btn, () => {
         this.close();
         if (storyline) {

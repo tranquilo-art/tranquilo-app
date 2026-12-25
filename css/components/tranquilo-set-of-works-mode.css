@@ -102,9 +102,6 @@
   box-shadow:0 20px 50px -20px rgba(0,0,0,0.6);
   cursor:zoom-in;
 }
-/* Gated artwork must not be zoomable before it is revealed -- same
-   reasoning as .storyline-chapter-frame.nudity-gated. */
-.set-of-works-frame.nudity-gated img{ cursor:default; }
 
 .set-of-works-title{
   font-family:var(--serif);

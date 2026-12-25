@@ -22,7 +22,6 @@ export interface ITranquiloShelvesModeHost {
   resolveItemsByIds(ids: string[]): Promise<Item[]>;
   resolveItemsByKeys(keys: string[]): Promise<Item[]>;
   hydrateItems(items: Item[]): Promise<void>;
-  applyNudityGate(frame: HTMLElement, item: Item, compact?: boolean): void;
   // The storylines shelf shows one tile per entry, in this order; a tile is
   // paired with its entry here because a cover item can belong to several.
   storylineIndex(): StorylineIndexEntry[];

@@ -100,10 +100,8 @@ export class TranquiloSetOfWorksMode extends HTMLElement {
       `<p class="set-of-works-trait">${escapeHtml(member.distinguishing_trait)}</p>` +
       `<button type="button" class="set-of-works-details-btn">${escapeHtml(t("setOfWorks.details"))} &rarr;</button>`;
     const frame = panel.querySelector(".set-of-works-frame") as HTMLElement;
-    host.applyNudityGate(frame, item, true);
     const frameImg = frame.querySelector("img") as HTMLImageElement;
     frameImg.addEventListener("click", () => {
-      if (frame.classList.contains("nudity-gated")) return;
       host.openLightbox(item.img, item.title || t("common.untitled"), item);
     });
     const detailsBtn = panel.querySelector(

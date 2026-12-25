@@ -17,7 +17,6 @@ export interface ITranquiloSetOfWorksModeHost {
   resolveItemsByKeys(keys: string[]): Promise<Item[]>;
   getSetOfWorkDetail(id: string): SetOfWork | undefined;
   resolveSetOfWorkDetail(id: string): Promise<SetOfWork | null>;
-  applyNudityGate(frame: HTMLElement, item: Item, compact?: boolean): void;
   trackEvent(name: string, props: Record<string, unknown>): void;
   openLightbox(src: string, alt: string, item: Item): void;
   openDetailModal(item: Item): void;

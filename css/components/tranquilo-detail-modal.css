@@ -678,9 +678,6 @@
   border-radius:0 60% 60% 0;
   box-sizing:border-box;
 }
-.detail-modal-inner:has(.d-frame.nudity-gated) .mockup img{
-  filter:blur(32px) brightness(0.75);
-}
 .detail-modal-inner .print-label{
   display:flex;
   flex-direction:column;

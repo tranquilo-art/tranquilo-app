@@ -237,11 +237,6 @@ export class TranquiloStorylineMode extends HTMLElement {
       `<button class="btn-share" type="button" aria-label="${escapeHtml(t("storyline.share"))}">${SHARE_SVG}</button>` +
       `</div>` +
       `<div class="storyline-intro-hint">${escapeHtml(this.beginHintText())}</div>`;
-    const introStack = page.querySelector<HTMLElement>(
-      ".storyline-intro-stack",
-    );
-    if (introStack && coverItem)
-      host.applyNudityGate(introStack, coverItem, true);
     const introShareBtn = page.querySelector<HTMLButtonElement>(".btn-share");
     introShareBtn?.addEventListener("click", () => {
       host.shareStoryline(storyline);
@@ -270,7 +265,6 @@ export class TranquiloStorylineMode extends HTMLElement {
       (isLast ? storylinePatreonHtml() : "");
     // Always rendered together by the template above, so guaranteed present.
     const frame = page.querySelector(".storyline-chapter-frame") as HTMLElement;
-    host.applyNudityGate(frame, item);
 
     const patreonLink =
       page.querySelector<HTMLAnchorElement>(".patreon-text-link");
@@ -299,7 +293,6 @@ export class TranquiloStorylineMode extends HTMLElement {
     // story, looking closer.
     const frameImg = frame.querySelector("img") as HTMLImageElement;
     frameImg.addEventListener("click", () => {
-      if (frame.classList.contains("nudity-gated")) return;
       host.openLightbox(item.img, item.title || t("common.untitled"), item);
     });
     return page;

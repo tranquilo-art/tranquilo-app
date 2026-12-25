@@ -947,7 +947,6 @@ export class TranquiloDetailModal extends HTMLElement {
       // present whenever dFrame is.
       const dSkeleton = dFrame.querySelector(".art-skeleton") as HTMLElement;
       const dImg = dFrame.querySelector("img") as HTMLImageElement;
-      host.applyNudityGate(dFrame, item);
       const dImageState = host.wireArtworkImageState(
         dFrame,
         dSkeleton,
@@ -962,7 +961,6 @@ export class TranquiloDetailModal extends HTMLElement {
         }
       });
       on(dImg, (event) => {
-        if (dFrame.classList.contains("nudity-gated")) return;
         if (dImageState.isFailed()) {
           dImageState.retry();
           event.stopPropagation();

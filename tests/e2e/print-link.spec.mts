@@ -207,24 +207,6 @@ test("the mock-up follows the artwork's orientation", async ({ page }) => {
   ).toHaveAttribute("data-orientation", "hor");
 });
 
-test("mock-ups stay blurred while the artwork is behind the nudity gate", async ({
-  page,
-}) => {
-  await openDetail(page, {
-    master: [3192, 4000],
-    region: "us",
-    extra: { category: "Photography", contains_nudity: true },
-  });
-  await page.locator("#detailModal .btn-print").click();
-  const thumbImg = page.locator(
-    '#detailModal [data-product="poster"] .print-thumb img',
-  );
-  const filter = () => thumbImg.evaluate((el) => getComputedStyle(el).filter);
-  expect(await filter()).toMatch(/blur/);
-  await page.locator("#detailModal .d-frame .nudity-gate-overlay").click();
-  await expect.poll(filter).toBe("none");
-});
-
 test("shows the live price with approximate delivery", async ({ page }) => {
   await openDetail(page, { master: [3192, 4000], region: "uk" });
   await page.locator("#detailModal .btn-print").click();

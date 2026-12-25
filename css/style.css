@@ -793,54 +793,6 @@ body{ display:flow-root; }
   color:rgba(242,239,230,0.8);
 }
 
-/* ---------- Nudity tap-to-reveal gate ---------- */
-/* Scoped to items where category === "Photography" AND contains_nudity is
-   true (applyNudityGate() in app.js) -- painted/sculpted nudity renders
-   unchanged. One deliberate extra tap, not a content-moderation system.
-   Base rule covers full-size surfaces; .compact adapts it to thumbnails. */
-.nudity-gated img{
-  filter:blur(32px) brightness(0.75);
-}
-.nudity-gate-overlay{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  background:rgba(8,7,6,0.35);
-  border:none;
-  cursor:pointer;
-  color:#fff;
-  text-align:center;
-  padding:16px;
-}
-.nudity-gate-overlay:hover{ background:rgba(8,7,6,0.5); }
-.nudity-gate-overlay svg{ width:28px; height:28px; opacity:0.9; flex:none; }
-.nudity-gate-overlay span{
-  font-family:var(--sans);
-  font-size:0.78rem;
-  letter-spacing:0.02em;
-  line-height:1.4;
-  max-width:220px;
-}
-/* Compact variant for small thumbnails (shelf row, storyline cover) --
-   icon only, no room for label text without it reading as clutter. */
-.nudity-gate-overlay.compact{ gap:0; padding:0; }
-.nudity-gate-overlay.compact span{ display:none; }
-.nudity-gate-overlay.compact svg{ width:18px; height:18px; }
-
-.art-frame .nudity-gate-overlay{ inset:96px 24px 210px; }
-.detail-modal-inner .d-frame .nudity-gate-overlay{ inset:0; }
-/* .storyline-intro-stack is already position:relative in its own rule
-   below, sized 140x180 with its img at inset:0 -- the base overlay rule
-   fits it with no override needed. */
-.storyline-chapter-frame{ position:relative; }
-.shelf-item{ position:relative; }
-.shelf-item .nudity-gate-overlay{ inset:auto; top:0; left:0; width:130px; height:130px; border-radius:6px; }
-
 /* caption */
 .caption{
   position:absolute;
