@@ -179,7 +179,7 @@ paths:
           schema: { type: string }
         - name: has_storyline
           in: query
-          description: '`1` to filter to items that belong to at least one storyline.'
+          description: '`1` to filter to items that are a live chapter of at least one storyline `?shape=storylines` lists.'
           schema: { type: string, enum: ["1"] }
         - name: order
           in: query
@@ -1237,7 +1237,7 @@ components:
                 label: { type: string }
     StorylineIndexEntry:
       type: object
-      description: 'One entry of `?shape=storylines`''s array response.'
+      description: 'One entry of `?shape=storylines`''s array response. Lists only chapters whose item is live, renumbered from 1; a storyline with fewer than two such chapters is omitted, and the cover falls back to the first live chapter.'
       properties:
         id: { type: string }
         cover_item_id: { type: string }
@@ -1247,7 +1247,7 @@ components:
         title: { type: string }
     Storyline:
       type: object
-      description: 'Full record from `?shape=storyline&id=...`.'
+      description: 'Full record from `?shape=storyline&id=...`. Same live-chapter rules as `StorylineIndexEntry`; a storyline with fewer than two live chapters is not found.'
       properties:
         id: { type: string }
         title: { type: string }

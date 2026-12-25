@@ -9,6 +9,7 @@
 //      every live source, alerting only on a genuine failure
 //      (non-2xx/timeout/network error), not mere slowness.
 //   2. image_load_failed analytics events in the last 24h, per source.
+//   3. Storylines newly hidden for having fewer than two live chapters.
 //
 // Required env vars: DATABASE_URL, CRON_SECRET, RESEND_API_KEY,
 // SUBMIT_NOTIFY_EMAIL.
@@ -24,6 +25,7 @@ import { checkItemsBudgetDenials } from "../items-budget-alerts.ts";
 import { reportError } from "../sentry.ts";
 import * as sourceHealth from "../source-health.ts";
 import { imageFetchHeaders } from "../source-identity.ts";
+import { checkHiddenStorylines } from "../storylines.ts";
 
 interface BlobTierTotals {
   count: number;
@@ -388,6 +390,7 @@ export default async function handler(req: CronRequest, res: CronResponse) {
     alerts = alerts.concat(await cacheAlerts.checkRateLimits(client));
     alerts = alerts.concat(await cacheAlerts.checkShedReasons(client));
     alerts = alerts.concat(await checkItemsBudgetDenials(client));
+    alerts = alerts.concat(await checkHiddenStorylines(client));
 
     if (alerts.length === 0) {
       // Flushed before the response, not merely before returning --

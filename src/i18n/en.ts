@@ -167,6 +167,15 @@ export const en = {
   "filter.collection": "{title} ({count})",
   "collection.toast.empty": "Nothing collected yet",
 
+  // Shown over the feed after a shared link to something since removed.
+  "gone.storyline":
+    "That storyline is no longer available. Here's the rest of Tranquilo instead.",
+  "gone.shelf":
+    "That shelf is no longer available. Here's the rest of Tranquilo instead.",
+  "gone.artwork":
+    "That artwork is no longer available. Here's the rest of Tranquilo instead.",
+  "gone.dismiss": "Dismiss",
+
   "share.copied": "Link copied",
   "share.failed": "Couldn't copy link",
 

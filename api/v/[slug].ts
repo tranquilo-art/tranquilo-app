@@ -232,7 +232,7 @@ async function sendStorylinePage(
         ogTitle: "Tranquilo",
         ogImage: null,
         canonicalUrl: canonicalUrl,
-        redirectUrl: `${origin}/index.html`,
+        redirectUrl: `${origin}/index.html?gone=storyline`,
         statusNote: "That storyline couldn't be found.",
       }),
     );
@@ -295,7 +295,7 @@ async function sendShelfPage(
         ogTitle: "Tranquilo",
         ogImage: null,
         canonicalUrl: canonicalUrl,
-        redirectUrl: `${origin}/index.html`,
+        redirectUrl: `${origin}/index.html?gone=shelf`,
         statusNote: "That shelf couldn't be found.",
       }),
     );
@@ -455,7 +455,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ogTitle: "Tranquilo",
         ogImage: null,
         canonicalUrl: `${origin}/v/${encodeURIComponent(slug)}`,
-        redirectUrl: fallbackUrl || `${origin}/index.html`,
+        redirectUrl: fallbackUrl || `${origin}/index.html?gone=artwork`,
         redirectLabel: fallbackUrl
           ? "View it on the museum's site"
           : "Open Tranquilo",

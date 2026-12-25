@@ -99,7 +99,13 @@ beforeAll(async () => {
       cover_item_id: "2",
       intro_caption: "Ports and ships.",
       items: JSON.stringify([
-        { id: "2", position: 1, chapter_caption: "A busy quay." },
+        {
+          id: "2",
+          source: "met",
+          position: 1,
+          chapter_caption: "A busy quay.",
+        },
+        { id: "1", source: "met", position: 2, chapter_caption: "A painter." },
       ]),
     });
     await insert(sql, "shelves", {

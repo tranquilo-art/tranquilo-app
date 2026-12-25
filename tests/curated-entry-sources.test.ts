@@ -12,12 +12,17 @@ import {
   sameCuratedItem,
 } from "../src/feed/curatedEntries.ts";
 import type { Item } from "../src/types/Item";
+import { ITEMS_SCHEMA, makeChaptersLive } from "./helpers/liveChapters.ts";
 import { makeSql } from "./helpers/pg.ts";
 
 type Sql = Awaited<ReturnType<typeof makeSql>>;
 let sql: Sql;
 beforeAll(async () => {
-  sql = await makeSql(["019_storylines.sql", "034_set_of_works.sql"]);
+  sql = await makeSql([
+    ...ITEMS_SCHEMA,
+    "019_storylines.sql",
+    "034_set_of_works.sql",
+  ]);
   await sql.query(
     "INSERT INTO storylines (id, title, type, tier, cover_item_id, intro_caption, items) VALUES ($1, 't', 'x', 'structural', $2, 'c', $3::jsonb)",
     [
@@ -34,9 +39,13 @@ beforeAll(async () => {
     [
       "plain",
       "9",
-      JSON.stringify([{ id: "9", position: 1, chapter_caption: "a" }]),
+      JSON.stringify([
+        { id: "9", position: 1, chapter_caption: "a" },
+        { id: "10", position: 2, chapter_caption: "b" },
+      ]),
     ],
   );
+  await makeChaptersLive(sql);
   await sql.query(
     "INSERT INTO set_of_works (id, title, items) VALUES ($1, 't', $2::jsonb)",
     [

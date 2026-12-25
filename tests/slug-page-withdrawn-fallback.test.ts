@@ -66,7 +66,7 @@ describe("/v/{slug} for a delisted (source withdrew it) item", () => {
   it("redirects to the item's own museum URL when one was found, not the homepage", () => {
     expect(itemBranch).toContain(
       // biome-ignore lint/suspicious/noTemplateCurlyInString: asserting on app.ts's literal source text, not an interpolation.
-      "redirectUrl: fallbackUrl || `${origin}/index.html`",
+      "redirectUrl: fallbackUrl || `${origin}/index.html?gone=artwork`",
     );
   });
 

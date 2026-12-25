@@ -33,6 +33,7 @@ import {
   STORYLINE_SLUG_PREFIX,
   storylineSlug,
 } from "../lib/storylines.ts";
+import { ITEMS_SCHEMA, makeChaptersLive } from "./helpers/liveChapters.ts";
 import { makeSql } from "./helpers/pg.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -69,7 +70,12 @@ function parseSlug(slug: string) {
 let sql: any;
 let STORYLINES: any;
 beforeAll(async () => {
-  sql = await makeSql(["019_storylines.sql", "020_storylines_seed.sql"]);
+  sql = await makeSql([
+    ...ITEMS_SCHEMA,
+    "019_storylines.sql",
+    "020_storylines_seed.sql",
+  ]);
+  await makeChaptersLive(sql);
   STORYLINES = await getStorylineIndex(sql);
 });
 afterAll(async () => {

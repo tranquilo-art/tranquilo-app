@@ -139,6 +139,13 @@ export const ptBR: Dictionary = {
   "filter.fromSource": "Obras de {source}",
   "filter.collection": "{title} ({count})",
   "collection.toast.empty": "Nada salvo ainda",
+  "gone.storyline":
+    "Essa narrativa não está mais disponível. Veja o restante do Tranquilo.",
+  "gone.shelf":
+    "Essa prateleira não está mais disponível. Veja o restante do Tranquilo.",
+  "gone.artwork":
+    "Essa obra não está mais disponível. Veja o restante do Tranquilo.",
+  "gone.dismiss": "Fechar",
 
   "share.copied": "Link copiado",
   "share.failed": "Não foi possível copiar o link",

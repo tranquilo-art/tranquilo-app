@@ -72,6 +72,9 @@ export interface ITranquiloFeedHost {
   // Read-and-clear atomically so a second render() never re-honours a
   // link already consumed.
   consumeDeepLinkSlug(): string | null;
+  // True once, for an arrival from a dead shared link: start on the first
+  // work rather than the intro.
+  consumeLandOnFirstWork(): boolean;
 
   // ---- Slide templates that need app.js's own private `facets`/copy.
   buildIntroSlide(): HTMLElement;
