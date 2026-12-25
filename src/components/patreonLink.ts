@@ -14,6 +14,11 @@ export function patreonUrl(raw: unknown): string | null {
   }
 }
 
+export function patreonTextLinkHtml(url: string | null, label: string): string {
+  if (!url) return "";
+  return `<a class="patreon-text-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" data-donations>${escapeHtml(label)}</a>`;
+}
+
 export function patreonLinkHtml(
   url: string | null,
   text: { body: string; join: string; soon: string },
