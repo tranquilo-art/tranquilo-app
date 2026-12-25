@@ -30,6 +30,7 @@ const SOURCE_LINK_LABELS: Record<string, string> = {
   tepapa: "Te Papa",
   mia: "Minneapolis Institute of Art",
   aic: "Art Institute of Chicago",
+  walters: "Walters Art Museum",
 };
 
 // Every other source's label is a domain ("View on metmuseum.org"), where
@@ -45,6 +46,7 @@ const SOURCE_LINK_PREPOSITIONS: Record<string, string> = {
   tepapa: "at",
   mia: "at",
   aic: "at",
+  walters: "at",
   smithsonian: "at",
   tainacan: "at",
 };

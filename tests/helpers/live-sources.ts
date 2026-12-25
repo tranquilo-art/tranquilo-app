@@ -62,6 +62,13 @@ export const LIVE_SOURCES: Record<string, { image: string; page: string }> = {
       "https://www.artic.edu/iiif/2/6644829f-f292-c5c4-a73c-0356a6fdbf0d/full/843,/0/default.jpg",
     page: "https://www.artic.edu/artworks/129884",
   },
+  // Images are the museum's own donation on Wikimedia Commons; its own
+  // image host refuses scripted requests.
+  walters: {
+    image:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Kawabe_Masahide_II_-_Dagger_with_Cherry_Blossoms_-_Walters_511184.jpg/960px-Kawabe_Masahide_II_-_Dagger_with_Cherry_Blossoms_-_Walters_511184.jpg",
+    page: "https://purl.thewalters.org/art/51.1184",
+  },
   tainacan: {
     image:
       "https://acervo.margs.rs.gov.br/wp-content/uploads/tainacan-items/258341/447402/5366-Pedro-Weingartner_Sem-titulo-1885-Grande-799x1024.jpg",

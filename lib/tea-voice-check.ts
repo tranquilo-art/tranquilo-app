@@ -64,6 +64,7 @@ const INSTITUTION_HOSTS = [
   "tepapa.govt.nz",
   "artsmia.org",
   "artic.edu",
+  "thewalters.org",
   "acervo.margs.rs.gov.br",
   "museus.gov.br",
 ];

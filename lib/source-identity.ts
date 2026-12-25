@@ -18,11 +18,13 @@ const CONTACT_EMAIL = "hello@tranquilo.art";
 // since meeting the strictest published policy everywhere costs nothing.
 const USER_AGENT = `${PRODUCT}/${VERSION} (+${CONTACT_URL}; ${CONTACT_EMAIL}) node-fetch/1`;
 
-// Wikimedia asks for the tool's purpose alongside the contact. Unused
-// while commons is never fetched; kept ready for when it is.
+// Wikimedia asks for the tool's purpose alongside the contact.
 const WIKIMEDIA_USER_AGENT =
   `${PRODUCT}/${VERSION} (+${CONTACT_URL}; ${CONTACT_EMAIL}; ` +
   "art catalogue, CC0/CC-BY ingestion only) node-fetch/1";
+
+// Sources whose images are served from Wikimedia's hosts.
+const WIKIMEDIA_HOSTED = new Set(["commons", "walters"]);
 
 const AIC_USER_AGENT = `${PRODUCT} (${CONTACT_EMAIL})`;
 
@@ -33,7 +35,9 @@ const AIC_USER_AGENT = `${PRODUCT} (${CONTACT_EMAIL})`;
  */
 function imageFetchHeaders(source?: string): Record<string, string> {
   const headers: Record<string, string> = {
-    "User-Agent": source === "commons" ? WIKIMEDIA_USER_AGENT : USER_AGENT,
+    "User-Agent": WIKIMEDIA_HOSTED.has(source ?? "")
+      ? WIKIMEDIA_USER_AGENT
+      : USER_AGENT,
     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
   };
   // AIC's image server answers 403 without its own header.

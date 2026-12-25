@@ -65,6 +65,9 @@ export const ALLOWED_ORIGIN_HOSTS: Record<string, string[]> = {
   // aic.py builds img/full from the IIIF host; only the allowlisted
   // widths (843 and 1686 for public-domain works) are served.
   aic: ["www.artic.edu"],
+  // walters.py serves the museum's own donation on Commons; its own
+  // image host refuses scripted requests.
+  walters: ["upload.wikimedia.org"],
   // tainacan.py reads each museum's own WordPress site, which serves its
   // own uploads; one host per instance in the adapter's INSTANCES. Added
   // before the first ingestion run, as with wellcome above.

@@ -15,6 +15,7 @@ const INSTITUTION_NAMES: Record<string, string> = {
   tepapa: "Museum of New Zealand Te Papa Tongarewa",
   mia: "Minneapolis Institute of Art",
   aic: "Art Institute of Chicago",
+  walters: "Walters Art Museum",
 };
 
 // The Smithsonian is an umbrella over many museums, each with its own

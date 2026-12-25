@@ -6,6 +6,7 @@ const INSTITUTION_LABELS: Record<string, string> = {
   cleveland: "Cleveland Museum of Art",
   nga: "National Gallery of Art",
   aic: "Art Institute of Chicago",
+  walters: "Walters Art Museum",
   mia: "Minneapolis Institute of Art",
   tepapa: "Te Papa",
   npm: "National Palace Museum",

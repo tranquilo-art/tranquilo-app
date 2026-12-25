@@ -80,6 +80,11 @@ describe("sourceLinkLabel", () => {
     expect(sourceLinkLabel({ source: "wellcome" })).toBe("Wellcome Collection");
   });
 
+  it("maps walters to the institution's name, with 'at'", () => {
+    expect(sourceLinkLabel({ source: "walters" })).toBe("Walters Art Museum");
+    expect(sourceLinkPreposition({ source: "walters" })).toBe("at");
+  });
+
   it("maps aic to the institution's name, with 'at'", () => {
     expect(sourceLinkLabel({ source: "aic" })).toBe("Art Institute of Chicago");
     expect(sourceLinkPreposition({ source: "aic" })).toBe("at");

@@ -28,6 +28,7 @@ export const COLLECTION_SOURCES = [
   "tepapa",
   "mia",
   "aic",
+  "walters",
   "tainacan",
 ];
 
