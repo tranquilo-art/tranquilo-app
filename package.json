@@ -65,13 +65,13 @@
     "ws": "^8.22.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.11",
     "@electric-sql/pglite": "^0.5.8",
     "@playwright/test": "^1.64.0",
     "@types/bun": "^1.4.1",
     "@types/node": "^26.2.0",
     "@types/ws": "^8.18.2",
-    "@vercel/node": "^13.0.1",
+    "@vercel/node": "^43.0.0",
     "@vitest/coverage-v8": "^5.1.2",
     "posthtml": "^0.16.7",
     "posthtml-extend": "^0.6.5",

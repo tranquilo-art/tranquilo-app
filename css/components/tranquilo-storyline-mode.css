@@ -282,3 +282,20 @@
   background:var(--gold);
   box-shadow:0 0 0 4px rgba(139,92,246,0.25);
 }
+
+/* Same small gold underlined text as the chapter title link. */
+.storyline-patreon{
+  font-family:var(--sans);
+  font-size:0.8rem;
+  max-width:520px;
+  padding:0 8px 12px;
+  margin:0;
+}
+.storyline-patreon a{
+  color:var(--gold-soft);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
+  transition:opacity 0.15s ease;
+}
+.storyline-patreon a:hover{ opacity:0.75; }

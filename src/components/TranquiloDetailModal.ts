@@ -26,6 +26,7 @@ import {
   publicationLabel,
 } from "../app/citation";
 import { licenseLabel } from "../app/licenseLabels";
+import { TRANQUILO_CONFIG } from "../data/config.generated";
 import { currentLocale, facetLabel, type MessageKey, t } from "../i18n/index";
 import { callApi } from "../lib/callApi.ts";
 import { isNamedMaker } from "../logic/logic";
@@ -40,6 +41,7 @@ import type { ITranquiloDetailModalHost } from "../types/ITranquiloDetailModalHo
 import type { Item, TeaVoiceSource } from "../types/Item";
 import type { PrintQuoteResult } from "../types/PrintQuote";
 import { on } from "../utils/on";
+import { patreonTextLinkHtml, patreonUrl } from "./patreonLink";
 
 // Built when the element mounts, with text from src/i18n escaped on the way
 // in (translations must never be parsed as markup).
@@ -468,6 +470,14 @@ function citePanelHtml(item: Item): string {
       `<p class="cite-text">${escapeHtml(formatCitation(item, style))}</p>` +
       `<button class="cite-copy" type="button">${escapeHtml(t("detail.cite.copy"))}</button></div>`,
   ).join("")}</div>`;
+}
+
+function patreonFooterHtml(): string {
+  const link = patreonTextLinkHtml(
+    patreonUrl(TRANQUILO_CONFIG.patreon.url),
+    t("topbar.shareBanner.patreon"),
+  );
+  return link && `<p class="detail-patreon">${link}</p>`;
 }
 
 function wireCite(container: HTMLElement): void {
@@ -920,7 +930,7 @@ export class TranquiloDetailModal extends HTMLElement {
         // Actions, not metadata: grouped after a divider (.detail-actions).
         // sourceLinkLabel() rather than an inline lookup, so this and the
         // lightbox's link can't drift into naming the institution two ways.
-      }<div class="detail-actions"><div class="detail-actions-row"><a class="source-link" href="${escapeHtml(item.url ?? "")}" target="_blank" rel="noopener"><span class="link-text">${escapeHtml(host.sourceLinkText(item))}</span><span class="link-arrow" aria-hidden="true">&rarr;</span></a>${citeButtonHtml()}<button class="btn-print" type="button" aria-expanded="false" hidden>${escapeHtml(t("detail.print.button"))}</button></div>${citePanelHtml(item)}<div class="print-panel" hidden></div></div>` +
+      }<div class="detail-actions"><div class="detail-actions-row"><a class="source-link" href="${escapeHtml(item.url ?? "")}" target="_blank" rel="noopener"><span class="link-text">${escapeHtml(host.sourceLinkText(item))}</span><span class="link-arrow" aria-hidden="true">&rarr;</span></a>${citeButtonHtml()}<button class="btn-print" type="button" aria-expanded="false" hidden>${escapeHtml(t("detail.print.button"))}</button></div>${citePanelHtml(item)}<div class="print-panel" hidden></div></div>${patreonFooterHtml()}` +
       `</div>`
     );
   }
@@ -966,6 +976,16 @@ export class TranquiloDetailModal extends HTMLElement {
     wireReportMenu(container, item, host);
     wireCite(container);
     wirePrint(container, item, host);
+    const patreonLink =
+      container.querySelector<HTMLAnchorElement>(".patreon-text-link");
+    if (patreonLink) {
+      on(patreonLink, () =>
+        host.trackEvent("cta_click", {
+          cta: "patreon",
+          source: "artwork_details",
+        }),
+      );
+    }
 
     const storylineChipBtn =
       container.querySelector<HTMLButtonElement>(".storyline-chip");
