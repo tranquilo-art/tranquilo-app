@@ -14,6 +14,7 @@ import { CatalogueCache } from "./app/CatalogueCache";
 import { COLLECTION_SOURCES, CollectionStore } from "./app/CollectionStore";
 import { ExportService } from "./app/ExportService";
 import { FilterState } from "./app/FilterState";
+import { showGoneNotice, takeGoneKind } from "./app/goneNotice";
 import { ItemsApiClient } from "./app/ItemsApiClient";
 import { OverlayHistoryManager } from "./app/OverlayHistoryManager";
 import { RateLimitedError } from "./app/RateLimitedError";
@@ -105,6 +106,7 @@ class TranquiloApp {
     // First, so <html lang> names the language actually rendered (index.html
     // ships lang="en" as the no-JS default).
     applyDocumentLocale();
+    const goneKind = takeGoneKind();
 
     const COLLECTION_KEY = "tranquilo:collection";
     const LAST_TOAST_KEY = "tranquilo:lastToastShownAt";
@@ -1453,6 +1455,15 @@ class TranquiloApp {
       topbarEl.showShareBanner();
       sessionStorage.setItem(SESSION_SHARE_BANNER_KEY, "1");
       trackEvent("share_banner_shown", { source: shareBannerSource });
+    }
+    if (
+      showGoneNotice(
+        document.getElementById("goneNotice") as HTMLElement,
+        goneKind,
+        Boolean(shareBannerSource),
+      )
+    ) {
+      trackEvent("share_link_gone", { kind: goneKind });
     }
 
     function openDeepLinkedArtwork(slug: string) {

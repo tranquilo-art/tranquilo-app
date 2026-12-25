@@ -1739,6 +1739,44 @@ body{ display:flow-root; }
   transform:translateX(-50%) translateY(0);
 }
 
+/* Dead shared link notice: the toast's look, but it stays until dismissed.
+   Below the full-screen overlays (detail modal 200), so opening one is
+   never covered by it. */
+.gone-notice{
+  position:fixed;
+  left:50%;
+  bottom:calc(70px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:155;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:max-content;
+  max-width:min(440px, calc(100vw - 32px));
+  background:rgba(20,19,17,0.95);
+  color:#f2efe6;
+  border:1px solid rgba(242,239,230,0.18);
+  padding:10px 10px 10px 18px;
+  border-radius:18px;
+  font-family:var(--sans);
+  font-size:0.8rem;
+  line-height:1.45;
+}
+.gone-notice[hidden]{ display:none; }
+.gone-notice-close{
+  flex:none;
+  width:28px; height:28px;
+  border:none;
+  border-radius:50%;
+  background:none;
+  color:inherit;
+  font-size:1.1rem;
+  line-height:1;
+  cursor:pointer;
+  opacity:0.7;
+}
+.gone-notice-close:hover{ opacity:1; }
+
 /* ---------- Upsell toast: moved to css/components/tranquilo-upsell-toast.css. .upsell-cta below is shared with the export modal and stays here. ---------- */
 .upsell-cta{
   font-family:var(--sans);
