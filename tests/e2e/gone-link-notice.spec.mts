@@ -18,6 +18,33 @@ for (const kind of ["storyline", "shelf", "artwork"]) {
   });
 }
 
+test("opens on the first work, with the intro still above it", async ({
+  page,
+}) => {
+  await gotoFeed(page, "?gone=storyline");
+  // The feed scrolls smoothly, so the landing settles over a few frames.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const feed = document.getElementById("feed")!;
+        const first = feed.children[0] as HTMLElement;
+        const second = feed.children[1] as HTMLElement;
+        return {
+          introFirst: first.classList.contains("intro"),
+          onSecond: Math.abs(feed.scrollTop - second.offsetTop) < 2,
+        };
+      }),
+    )
+    .toEqual({ introFirst: true, onSecond: true });
+});
+
+test("an ordinary visit still opens on the intro", async ({ page }) => {
+  await gotoFeed(page);
+  expect(
+    await page.evaluate(() => document.getElementById("feed")!.scrollTop),
+  ).toBe(0);
+});
+
 test("each kind says something different", async ({ page }) => {
   const texts = new Set<string>();
   for (const kind of ["storyline", "shelf", "artwork"]) {

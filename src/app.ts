@@ -107,6 +107,7 @@ class TranquiloApp {
     // ships lang="en" as the no-JS default).
     applyDocumentLocale();
     const goneKind = takeGoneKind();
+    let landOnFirstWork = goneKind !== null;
 
     const COLLECTION_KEY = "tranquilo:collection";
     const LAST_TOAST_KEY = "tranquilo:lastToastShownAt";
@@ -461,6 +462,11 @@ class TranquiloApp {
         const slug = pendingDeepLinkSlug;
         pendingDeepLinkSlug = null;
         return slug;
+      },
+      consumeLandOnFirstWork: () => {
+        const land = landOnFirstWork;
+        landOnFirstWork = false;
+        return land;
       },
       buildIntroSlide: () => buildIntroSlideForFeed(),
       buildEmptyCollectionSlide: () => buildEmptyCollectionSlide(),

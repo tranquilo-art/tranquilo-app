@@ -247,6 +247,7 @@ export class TranquiloFeed extends HTMLElement {
     // Single-use, so a second render() never re-honours a link already
     // resolved.
     const deepLinkSlug = host.consumeDeepLinkSlug();
+    const landOnFirstWork = host.consumeLandOnFirstWork();
 
     const params: Record<string, unknown> = {};
     let checkCategory = false;
@@ -323,7 +324,8 @@ export class TranquiloFeed extends HTMLElement {
     // exists and the visitor asked for something specific.
     const skipIntroToFirstItem =
       introAdded &&
-      (state.category !== "All" ||
+      (landOnFirstWork ||
+        state.category !== "All" ||
         state.storylineFilter ||
         !!state.paletteBucket ||
         !!state.source);
