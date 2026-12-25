@@ -72,7 +72,7 @@
     "@types/node": "^26.2.0",
     "@types/ws": "^8.18.2",
     "@vercel/node": "^43.0.0",
-    "@vitest/coverage-v8": "^5.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "posthtml": "^0.16.7",
     "posthtml-extend": "^0.6.5",
     "prisma": "7.10.0",
