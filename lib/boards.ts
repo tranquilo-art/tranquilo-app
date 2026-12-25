@@ -20,8 +20,7 @@ export interface Board {
 }
 
 export type CreateResult =
-  | { ok: true; board: Board }
-  | { ok: false; reason: "limit" | "invalid" };
+  { ok: true; board: Board } | { ok: false; reason: "limit" | "invalid" };
 
 export type AddResult = "ok" | "not_found" | "full";
 

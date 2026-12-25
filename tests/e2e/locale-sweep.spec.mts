@@ -53,6 +53,7 @@ async function checkScreen(page: Page, screen: string, locale: string) {
         if (v) values.push(v);
       }
     }
+    // biome-ignore lint/performance/useDomNodeTextContent: rendered text only, not hidden nodes
     return { text: document.body.innerText, attributes: values.join("\n") };
   });
   const shown = `${text}\n${attributes}`;

@@ -131,9 +131,9 @@ describe("what reaches Sentry", () => {
   });
 });
 
-describe("redactEmails", async () => {
-  const { redactEmails } = await import("../lib/redact.ts");
-  it("strips address-shaped text and caps length", () => {
+describe("redactEmails", () => {
+  it("strips address-shaped text and caps length", async () => {
+    const { redactEmails } = await import("../lib/redact.ts");
     expect(redactEmails('Invalid `to`: "a.b+c@example.co.uk" rejected')).toBe(
       'Invalid `to`: "[email]" rejected',
     );

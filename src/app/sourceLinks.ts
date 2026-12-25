@@ -1,9 +1,7 @@
 import { t } from "../i18n/index";
 
 export type SourceLinkItem =
-  | { source?: string | null; url?: string | null }
-  | null
-  | undefined;
+  { source?: string | null; url?: string | null } | null | undefined;
 
 // Domain-style labels for the detail view's "View on X" source link.
 // Separate from ExportService's EXPORT_SOURCE_NAMES, which holds full
