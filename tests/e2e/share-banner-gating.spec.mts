@@ -91,7 +91,7 @@ test("the banner is in pt-BR", async ({ page }) => {
     "Tranquilo é um museu digital calmo e sem anúncios, com arte em domínio público.",
   );
   await expect(page.locator("#shareBannerPatreon")).toHaveText(
-    "Siga grátis no Patreon",
+    "Siga gratuitamente no Patreon",
   );
 });
 
