@@ -22,6 +22,7 @@
 //
 // Renders into light DOM: every style already lives in css/style.css.
 
+import { TRANQUILO_CONFIG } from "../data/config.generated";
 import {
   findCuratedItem,
   renumberResolved,
@@ -32,11 +33,21 @@ import { t } from "../i18n/index";
 import type { ITranquiloStorylineModeHost } from "../types/ITranquiloStorylineModeHost";
 import type { Item } from "../types/Item";
 import type { Storyline, StorylineChapter } from "../types/Storyline";
+import { on } from "../utils/on";
+import { patreonTextLinkHtml, patreonUrl } from "./patreonLink";
 
 // The prev/next buttons are the only way to traverse a storyline with a
 // pointing device -- the track is overflow-x:auto with its scrollbar
 // hidden, so a mouse has no scrollbar or gesture. Hidden under
 // (pointer: coarse) in CSS, where the swipe is the affordance instead.
+function storylinePatreonHtml(): string {
+  const link = patreonTextLinkHtml(
+    patreonUrl(TRANQUILO_CONFIG.patreon.url),
+    t("topbar.shareBanner.patreon"),
+  );
+  return link && `<p class="storyline-patreon">${link}</p>`;
+}
+
 const storylineMarkup = () => `
 <div class="storyline-header">
   <div class="storyline-header-title" id="storylineHeaderTitle"></div>
@@ -241,6 +252,7 @@ export class TranquiloStorylineMode extends HTMLElement {
   private buildChapterPage(
     storyline: Storyline,
     storyItem: StorylineChapter,
+    isLast: boolean,
   ): HTMLElement {
     const host = this.requireApp();
     const item = findCuratedItem(host, storyItem);
@@ -254,10 +266,22 @@ export class TranquiloStorylineMode extends HTMLElement {
       `<div class="storyline-chapter-frame"><img src="${item.img}" alt="${escapeHtml(item.title || t("common.untitled"))}"></div>` +
       `<div class="storyline-chapter-meta">${escapeHtml(t("storyline.chapterOf", { index: storyItem.position, total: storyline.items.length }))} &middot; ` +
       `<button type="button" class="storyline-chapter-title">${escapeHtml(item.title || t("common.untitled"))}</button></div>` +
-      `<p class="storyline-chapter-caption">${escapeHtml(storyItem.chapter_caption)}</p>`;
+      `<p class="storyline-chapter-caption">${escapeHtml(storyItem.chapter_caption)}</p>` +
+      (isLast ? storylinePatreonHtml() : "");
     // Always rendered together by the template above, so guaranteed present.
     const frame = page.querySelector(".storyline-chapter-frame") as HTMLElement;
     host.applyNudityGate(frame, item);
+
+    const patreonLink =
+      page.querySelector<HTMLAnchorElement>(".patreon-text-link");
+    if (patreonLink) {
+      on(patreonLink, () => {
+        host.trackEvent("cta_click", {
+          cta: "patreon",
+          source: "storyline_end",
+        });
+      });
+    }
 
     // The detail panel sits below storyline mode (z-index 200 vs 250), so
     // it can't open on top -- stepping the storyline aside and restoring
@@ -502,8 +526,14 @@ export class TranquiloStorylineMode extends HTMLElement {
     this.headerTitleEl.textContent = storyline.title;
     this.trackEl.innerHTML = "";
     this.trackEl.appendChild(this.buildIntroPage(storyline));
-    storyline.items.forEach((storyItem) => {
-      this.trackEl.appendChild(this.buildChapterPage(storyline, storyItem));
+    storyline.items.forEach((storyItem, index) => {
+      this.trackEl.appendChild(
+        this.buildChapterPage(
+          storyline,
+          storyItem,
+          index === storyline.items.length - 1,
+        ),
+      );
     });
     this.renderTimeline(storyline);
     // Already true when this is the second half of the storyline-detail

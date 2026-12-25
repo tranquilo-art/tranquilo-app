@@ -4,7 +4,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseToml } from "../lib/toml.ts";
-import { patreonLinkHtml, patreonUrl } from "../src/components/patreonLink.ts";
+import {
+  patreonLinkHtml,
+  patreonTextLinkHtml,
+  patreonUrl,
+} from "../src/components/patreonLink.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const text = { body: "Body", join: "Join", soon: "Opens soon" };
@@ -45,6 +49,33 @@ describe("patreonLinkHtml", () => {
       /<a [^>]*href="https:\/\/www\.patreon\.com\/tranquilo"[^>]*target="_blank"[^>]*rel="noopener"/,
     );
     expect(html).not.toContain("Opens soon");
+  });
+});
+
+describe("patreonTextLinkHtml", () => {
+  const url = "https://www.patreon.com/tranquilo";
+
+  it("renders nothing while unconfigured", () => {
+    expect(patreonTextLinkHtml(null, "Follow")).toBe("");
+  });
+
+  it("links out in a new tab, gated with donations", () => {
+    const link = patreonTextLinkHtml(url, "Follow");
+    expect(link).toMatch(/^<a [^>]*>Follow<\/a>$/);
+    expect(link).toMatch(/target="_blank"/);
+    expect(link).toMatch(/rel="noopener"/);
+    expect(link).toMatch(/\bdata-donations\b/);
+  });
+
+  it("links to the configured address exactly, with nothing appended", () => {
+    const href = patreonTextLinkHtml(url, "Follow").match(
+      /href="([^"]*)"/,
+    )?.[1];
+    expect(href).toBe(url);
+  });
+
+  it("escapes its label", () => {
+    expect(patreonTextLinkHtml(url, "<b>")).toContain("&lt;b&gt;");
   });
 });
 

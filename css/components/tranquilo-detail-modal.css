@@ -754,3 +754,9 @@
   font-size:0.8rem;
   color:rgba(255,255,255,0.6);
 }
+
+/* Plain panel link (.detail-modal-inner a), set apart below the actions. */
+.detail-modal-inner .detail-patreon{
+  margin:22px 0 0;
+  font-size:0.85rem;
+}
