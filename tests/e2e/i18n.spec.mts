@@ -136,6 +136,7 @@ test.describe("a ?lang=pt-BR link", () => {
         el.getAttribute("placeholder") ?? "",
         el.getAttribute("title") ?? "",
       ]);
+      // biome-ignore lint/performance/useDomNodeTextContent: rendered text only, not hidden nodes
       return [document.body.innerText, ...attrs].join("\n");
     });
     const keyLike =

@@ -22,6 +22,7 @@ for (const [label, link] of Object.entries(LINKS)) {
         { waitUntil: "networkidle", timeout: 45000 },
       );
       await page.waitForTimeout(3500);
+      // biome-ignore lint/performance/useDomNodeTextContent: rendered text only, not hidden nodes
       const text = await page.evaluate(() => document.body.innerText);
       const amounts = [
         ...new Set(text.match(/(?:R\$|US\$|\$|€|£|¥)\s?[\d.,]+/g) || []),

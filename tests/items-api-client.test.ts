@@ -54,17 +54,6 @@ describe("apiUrl", () => {
   });
 });
 
-describe("fetchItemsByIds", () => {
-  it("asks for content in the page's language", async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [], missing: [] }));
-    const client = new ItemsApiClient(7, 40, "pt-BR");
-    await client.fetchItemsByIds(["a", "b,c"]);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/items?ids=a&ids=b%2Cc&locale=pt-BR&v=7",
-    );
-  });
-});
-
 describe("fetchJson", () => {
   it("resolves with the parsed body on a successful response", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ total: 3 }));
@@ -156,6 +145,15 @@ describe("countMatches", () => {
 });
 
 describe("fetchItemsByIds", () => {
+  it("asks for content in the page's language", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ items: [], missing: [] }));
+    const client = new ItemsApiClient(7, 40, "pt-BR");
+    await client.fetchItemsByIds(["a", "b,c"]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/items?ids=a&ids=b%2Cc&locale=pt-BR&v=7",
+    );
+  });
+
   it("sends one ids= parameter per id, not a comma-joined list", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse([]));
     const client = new ItemsApiClient(3, 40);
