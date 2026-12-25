@@ -150,6 +150,8 @@ test("on a pointer device, hovering reveals it without a click", async ({
   const badge = page.locator("[data-ai-disclosure]").first();
   const note = page.locator("[data-ai-disclosure-text]").first();
 
+  // The opening click can leave the pointer over the badge.
+  await page.mouse.move(0, 0);
   await expect(note).toBeHidden();
   await badge.hover();
   await expect(note).toBeVisible();
