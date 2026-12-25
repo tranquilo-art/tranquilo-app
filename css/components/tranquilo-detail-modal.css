@@ -755,8 +755,16 @@
   color:rgba(255,255,255,0.6);
 }
 
-/* Plain panel link (.detail-modal-inner a), set apart below the actions. */
+/* Same treatment as the licence deed link, set apart below the actions. */
 .detail-modal-inner .detail-patreon{
   margin:22px 0 0;
   font-size:0.85rem;
 }
+.detail-modal-inner .detail-patreon a{
+  color:var(--gold-soft);
+  text-decoration:underline;
+  text-underline-offset:2px;
+  text-decoration-color:rgba(203,184,136,0.45);
+  border-bottom:none;
+}
+.detail-modal-inner .detail-patreon a:hover{ color:#fff; }
