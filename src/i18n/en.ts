@@ -323,6 +323,8 @@ export const en = {
   "topbar.shareBanner.text":
     "Tranquilo is a calm, ad-free museum of public-domain art.",
   "topbar.shareBanner.patreon": "Follow for free on Patreon",
+  // Under a work or storyline, so it names Tranquilo.
+  "overlay.patreon": "Follow Tranquilo for free on Patreon",
   "topbar.shareBanner.involved": "Get involved",
   "topbar.shareBanner.dismiss": "Dismiss",
   "topbar.home": "Tranquilo, back to the top",

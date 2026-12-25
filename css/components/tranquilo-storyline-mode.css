@@ -280,13 +280,15 @@
   box-shadow:0 0 0 4px rgba(139,92,246,0.25);
 }
 
-/* Same small gold underlined text as the chapter title link. */
+/* Same small gold underlined text as the chapter title link, ruled off
+   from the last chapter. */
 .storyline-patreon{
   font-family:var(--sans);
   font-size:0.8rem;
   max-width:520px;
-  padding:0 8px 12px;
-  margin:0;
+  padding:12px 8px;
+  margin:4px 0 0;
+  border-top:1px solid rgba(203,184,136,0.18);
 }
 .storyline-patreon a{
   color:var(--gold-soft);

@@ -752,9 +752,11 @@
   color:rgba(255,255,255,0.6);
 }
 
-/* Same treatment as the licence deed link, set apart below the actions. */
+/* Ruled off: the link is about Tranquilo, not this work. */
 .detail-modal-inner .detail-patreon{
   margin:22px 0 0;
+  padding-top:14px;
+  border-top:1px solid rgba(203,184,136,0.18);
   font-size:0.85rem;
 }
 .detail-modal-inner .detail-patreon a{

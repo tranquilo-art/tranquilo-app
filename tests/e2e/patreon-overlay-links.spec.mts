@@ -61,6 +61,15 @@ async function expectOpensPatreonAndCounts(
 
 // Registered after navigating: the harness stubs /api/track too, and
 // Playwright gives the most recent route priority.
+// The overlays sit under one work, so the link names Tranquilo and is ruled off.
+async function expectSetApartFromTheWork(link: ReturnType<Page["locator"]>) {
+  await expect(link).toContainText("Tranquilo");
+  const rule = await link.evaluate(
+    (a) => getComputedStyle(a.parentElement as Element).borderTopWidth,
+  );
+  expect(parseFloat(rule)).toBeGreaterThan(0);
+}
+
 async function openStoryline(page: Page) {
   const storyline = fixtureStoryline();
   const view = await gotoStoryline(page, storyline.id);
@@ -111,6 +120,7 @@ test.describe("with a Patreon address configured", () => {
       );
     });
     expect(below).toBe(true);
+    await expectSetApartFromTheWork(link);
     await link.scrollIntoViewIfNeeded();
     await expectOpensPatreonAndCounts(page, posted, link, "storyline_end");
   });
@@ -135,6 +145,7 @@ test.describe("with a Patreon address configured", () => {
       );
     });
     expect(last).toBe(true);
+    await expectSetApartFromTheWork(link);
     await link.scrollIntoViewIfNeeded();
     await expectOpensPatreonAndCounts(page, posted, link, "artwork_details");
   });
