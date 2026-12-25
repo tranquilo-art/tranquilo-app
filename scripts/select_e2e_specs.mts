@@ -177,8 +177,7 @@ function changedFiles(base: string) {
 }
 
 type Plan =
-  | { runAll: true; reason: string }
-  | { runAll: false; specs: string[] };
+  { runAll: true; reason: string } | { runAll: false; specs: string[] };
 
 function planFor(files: string[]): Plan {
   if (!files.length)
