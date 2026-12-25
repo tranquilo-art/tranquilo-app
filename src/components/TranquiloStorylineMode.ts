@@ -43,7 +43,7 @@ import { patreonTextLinkHtml, patreonUrl } from "./patreonLink";
 function storylinePatreonHtml(): string {
   const link = patreonTextLinkHtml(
     patreonUrl(TRANQUILO_CONFIG.patreon.url),
-    t("topbar.shareBanner.patreon"),
+    t("overlay.patreon"),
   );
   return link && `<p class="storyline-patreon">${link}</p>`;
 }

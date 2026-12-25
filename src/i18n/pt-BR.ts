@@ -277,6 +277,7 @@ export const ptBR: Dictionary = {
   "topbar.shareBanner.text":
     "Tranquilo é um museu digital calmo e sem anúncios, com arte em domínio público.",
   "topbar.shareBanner.patreon": "Siga gratuitamente no Patreon",
+  "overlay.patreon": "Siga o Tranquilo gratuitamente no Patreon",
   "topbar.shareBanner.involved": "Participe",
   "topbar.shareBanner.dismiss": "Fechar",
   "topbar.home": "Tranquilo, voltar ao início",

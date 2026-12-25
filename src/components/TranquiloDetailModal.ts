@@ -475,7 +475,7 @@ function citePanelHtml(item: Item): string {
 function patreonFooterHtml(): string {
   const link = patreonTextLinkHtml(
     patreonUrl(TRANQUILO_CONFIG.patreon.url),
-    t("topbar.shareBanner.patreon"),
+    t("overlay.patreon"),
   );
   return link && `<p class="detail-patreon">${link}</p>`;
 }
