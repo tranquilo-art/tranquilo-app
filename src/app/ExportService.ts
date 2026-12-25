@@ -22,6 +22,7 @@ export const EXPORT_SOURCE_NAMES: Record<string, string> = {
   tepapa: "Museum of New Zealand Te Papa Tongarewa",
   mia: "Minneapolis Institute of Art",
   aic: "Art Institute of Chicago",
+  walters: "Walters Art Museum",
   // Per item rather than per source -- see tainacanMuseum().
   tainacan: "Brazilian museum collections",
 };

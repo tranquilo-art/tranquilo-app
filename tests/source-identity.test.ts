@@ -64,6 +64,12 @@ describe("imageFetchHeaders", () => {
     expect(h.Accept).toContain("image/");
   });
 
+  it("uses the Wikimedia string for walters, whose images are Commons files", () => {
+    expect(identity.imageFetchHeaders("walters")["User-Agent"]).toBe(
+      identity.WIKIMEDIA_USER_AGENT,
+    );
+  });
+
   it("switches to the Wikimedia string for commons", () => {
     expect(identity.imageFetchHeaders("commons")["User-Agent"]).toBe(
       identity.WIKIMEDIA_USER_AGENT,
