@@ -1740,12 +1740,13 @@ body{ display:flow-root; }
 }
 
 /* Dead shared link notice: the toast's look, but it stays until dismissed.
-   Below the full-screen overlays (detail modal 200), so opening one is
-   never covered by it. */
+   Under the top bar, so the first work's caption stays readable. Below the
+   full-screen overlays (detail modal 200), so opening one is never covered
+   by it. */
 .gone-notice{
   position:fixed;
   left:50%;
-  bottom:calc(70px + env(safe-area-inset-bottom));
+  top:calc(var(--topbar-h, 64px) + 12px);
   transform:translateX(-50%);
   z-index:155;
   display:flex;
