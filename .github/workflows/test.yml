@@ -106,6 +106,10 @@ jobs:
         run: bun run build
       - name: setup.ts stays out of the browser bundle
         run: |
+          if ! grep -rqF "x-amz-content-sha256" dist --include='*.js'; then
+            echo "::error::the cloudgear client is not in the bundle"
+            exit 1
+          fi
           if grep -rlE "PATREON_WEBHOOK_SECRET|aws/router\.ts" dist --include='*.js'; then
             echo "::error::setup.ts reached the browser bundle"
             exit 1
