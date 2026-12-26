@@ -6,6 +6,7 @@
 // items-abuse-alert.ts.
 import type { QuerySql } from "./img-store.ts";
 import {
+  bypassShare,
   VISITOR_DENIED_COST_MIN,
   VISITORS_DENIED_MIN,
 } from "./items-abuse-alert.ts";
@@ -18,6 +19,7 @@ interface DenialSummary {
   heavy: number;
   worst: number;
   total: number;
+  bypass: number;
 }
 
 const ITEMS_FIREWALL_RULE = 'rule "Rate limit /api/items per IP"';
@@ -56,7 +58,8 @@ export async function checkItemsBudgetDenials(
     const rows = (await sql.query(
       "SELECT kind, count(*)::int AS visitors, " +
         "  (count(*) FILTER (WHERE denied_cost >= $1))::int AS heavy, " +
-        "  max(denied_cost)::int AS worst, sum(denied_cost)::int AS total " +
+        "  max(denied_cost)::int AS worst, sum(denied_cost)::int AS total, " +
+        "  sum(bypass_denied_cost)::int AS bypass " +
         " FROM items_budget_events WHERE day = CURRENT_DATE - 1 " +
         " GROUP BY kind " +
         " HAVING count(*) FILTER (WHERE denied_cost >= $1) > 0 OR count(*) >= $2 " +
@@ -68,7 +71,9 @@ export async function checkItemsBudgetDenials(
       const { endpoint, where } = wordingFor(r.kind);
       return (
         `${r.visitors} visitor(s) ran past the ${endpoint} budget yesterday ` +
-        `(${r.heavy} refused ${VISITOR_DENIED_COST_MIN}+ items; worst ${r.worst}, ${r.total} in total). ` +
+        `(${r.heavy} refused ${VISITOR_DENIED_COST_MIN}+ items; worst ${r.worst}, ${r.total} in total).` +
+        bypassShare(r.bypass, r.total, "refused items") +
+        ` ` +
         `The rows carry no address: ${where} and block from there if it is scraping.`
       );
     });

@@ -27,6 +27,7 @@ const EMAIL_TIMEOUT_MS = 3000;
 
 export interface HeavyReader {
   spent: number;
+  bypassSpent: number;
   hoursActive: number;
 }
 
@@ -41,17 +42,22 @@ export async function flagHeavyReader(
       "UPDATE visitor_fetch_state SET flagged_at = now() " +
         " WHERE ip = $1 AND flagged_at IS NULL " +
         "   AND (spent >= $2 OR (spent >= $3 AND now() - first_seen >= make_interval(hours => $4::int))) " +
-        " RETURNING spent, EXTRACT(EPOCH FROM (now() - first_seen)) / 3600 AS hours",
+        " RETURNING spent, bypass_spent, EXTRACT(EPOCH FROM (now() - first_seen)) / 3600 AS hours",
       [
         `items:${visitor}`,
         VISITOR_DAILY_ITEMS_MIN,
         VISITOR_ACTIVE_MIN_ITEMS,
         VISITOR_ACTIVE_HOURS_MIN,
       ],
-    )) as { spent: string | number; hours: string | number }[];
+    )) as {
+      spent: string | number;
+      bypass_spent: string | number;
+      hours: string | number;
+    }[];
     if (!rows.length) return null;
     return {
       spent: Number(rows[0].spent),
+      bypassSpent: Number(rows[0].bypass_spent),
       hoursActive: Number(rows[0].hours),
     };
   } catch (_err) {
@@ -103,6 +109,14 @@ export function refusedVisitorMessage(refused: RefusedVisitor) {
   };
 }
 
+export function bypassShare(part: number, whole: number, what: string) {
+  if (part <= 0) return "";
+  return (
+    ` ${part} of ${whole} ${what} carried the bypass header, ` +
+    `so that share is the project's own tooling.`
+  );
+}
+
 const HOW_TO_BLOCK =
   `The visitor key carries no address. To block: open ${FIREWALL_URL}, ` +
   `look at traffic to /api/items for the address with the most requests, ` +
@@ -115,18 +129,25 @@ export function heavyReaderMessage(reader: HeavyReader) {
       `A visitor has been served ${reader.spent} items from /api/items today ` +
       `and has been active for ${reader.hoursActive.toFixed(1)} hours. ` +
       `Alert lines: ${VISITOR_DAILY_ITEMS_MIN}+ items in a day, or ` +
-      `${VISITOR_ACTIVE_MIN_ITEMS}+ over ${VISITOR_ACTIVE_HOURS_MIN}+ hours.\n\n` +
+      `${VISITOR_ACTIVE_MIN_ITEMS}+ over ${VISITOR_ACTIVE_HOURS_MIN}+ hours.` +
+      bypassShare(reader.bypassSpent, reader.spent, "items") +
+      `\n\n` +
       HOW_TO_BLOCK,
   };
 }
 
-export function repeatedlyRefusedMessage(deniedCost: number) {
+export function repeatedlyRefusedMessage(
+  deniedCost: number,
+  bypassDeniedCost = 0,
+) {
   return {
     subject: "Tranquilo: a visitor keeps hitting the /api/items limit",
     text:
       `A visitor has been refused ${deniedCost} items on /api/items today ` +
       `(alert line: ${VISITOR_DENIED_COST_MIN}). They are past the budget and ` +
-      `still asking.\n\n` +
+      `still asking.` +
+      bypassShare(bypassDeniedCost, deniedCost, "refused items") +
+      `\n\n` +
       HOW_TO_BLOCK,
   };
 }

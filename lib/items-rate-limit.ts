@@ -8,6 +8,7 @@
 // to refuse every visitor. Responses served from the edge cache never reach
 // this check.
 
+import { carriesBypassToken } from "./bypass-token.ts";
 import { clientIp } from "./client-ip.ts";
 import { TRANQUILO_CONFIG } from "./config.generated.ts";
 import type { QuerySql } from "./img-store.ts";
@@ -133,33 +134,63 @@ async function acquireBudget(
   }
 }
 
+const COUNT_BYPASS_SERVED_SQL =
+  "UPDATE visitor_fetch_state SET bypass_spent = bypass_spent + $2::bigint WHERE ip = $1";
+
+async function countBypassServed(
+  sql: QuerySql,
+  visitor: string,
+  charge: number,
+): Promise<void> {
+  try {
+    await sql.query(COUNT_BYPASS_SERVED_SQL, [`items:${visitor}`, charge]);
+  } catch (_err) {
+    // Only a label; the budget itself is already charged.
+  }
+}
+
 const RECORD_DENIAL_SQL =
-  "INSERT INTO items_budget_events (day, visitor, kind, denied_requests, denied_cost, enforced) " +
-  "VALUES ((now() AT TIME ZONE 'UTC')::date, $1, $2, 1, $3, $4) " +
+  "INSERT INTO items_budget_events (day, visitor, kind, denied_requests, denied_cost, enforced, bypass_denied_cost) " +
+  "VALUES ((now() AT TIME ZONE 'UTC')::date, $1, $2, 1, $3, $4, CASE WHEN $5::boolean THEN $3 ELSE 0 END) " +
   "ON CONFLICT (day, visitor, kind) DO UPDATE SET " +
   "  denied_requests = items_budget_events.denied_requests + 1, " +
   "  denied_cost = items_budget_events.denied_cost + $3, " +
+  "  bypass_denied_cost = items_budget_events.bypass_denied_cost + CASE WHEN $5::boolean THEN $3 ELSE 0 END, " +
   "  enforced = $4, " +
   "  last_seen = now() " +
-  "RETURNING denied_cost";
+  "RETURNING denied_cost, bypass_denied_cost";
 
-// The day's refused total after this denial, so the caller can tell when it
-// crosses an alert line.
+interface DenialTotals {
+  deniedCost: number;
+  bypassDeniedCost: number;
+}
+
+// The day's refused totals after this denial, so the caller can tell when
+// they cross an alert line.
 export async function recordBudgetDenial(
   sql: QuerySql,
   visitor: string,
   kind: string,
   cost: number,
   enforced: boolean,
-): Promise<number | null> {
+  bypass = false,
+): Promise<DenialTotals | null> {
   try {
     const rows = (await sql.query(RECORD_DENIAL_SQL, [
       visitor,
       kind,
       cost,
       enforced,
-    ])) as { denied_cost: string | number }[] | undefined;
-    return rows?.length ? Number(rows[0].denied_cost) : null;
+      bypass,
+    ])) as
+      | { denied_cost: string | number; bypass_denied_cost: string | number }[]
+      | undefined;
+    return rows?.length
+      ? {
+          deniedCost: Number(rows[0].denied_cost),
+          bypassDeniedCost: Number(rows[0].bypass_denied_cost),
+        }
+      : null;
   } catch (_err) {
     return null;
   }
@@ -262,28 +293,36 @@ async function rateLimitOrRespond(
   kind: BudgetKind,
 ): Promise<boolean> {
   const visitor = visitorKey(clientIp(req));
+  const bypass = kind === "items" && carriesBypassToken(req);
   const verdict = await acquireBudget(sql, visitor, cost, limits, kind);
   if (verdict.allowed) {
     if (kind === "items" && sql && visitor) {
+      if (bypass && verdict.reason === "ok")
+        await countBypassServed(sql, visitor, Math.min(cost, limits.capacity));
       await watchVolume(sql, visitor, verdict);
     }
     return false;
   }
   if (!sql || !visitor) return false;
-  const deniedToday = await recordBudgetDenial(
+  const denied = await recordBudgetDenial(
     sql,
     visitor,
     kind,
     cost,
     limits.enforce,
+    bypass,
   );
+  const deniedToday = denied?.deniedCost ?? null;
   if (
     kind === "items" &&
-    deniedToday !== null &&
-    deniedToday >= VISITOR_DENIED_COST_MIN &&
-    deniedToday - cost < VISITOR_DENIED_COST_MIN
+    denied &&
+    denied.deniedCost >= VISITOR_DENIED_COST_MIN &&
+    denied.deniedCost - cost < VISITOR_DENIED_COST_MIN
   ) {
-    await raiseAlert(sql, repeatedlyRefusedMessage(deniedToday));
+    await raiseAlert(
+      sql,
+      repeatedlyRefusedMessage(denied.deniedCost, denied.bypassDeniedCost),
+    );
   }
   if (!limits.enforce) return false;
   const retryAfter = Math.max(
