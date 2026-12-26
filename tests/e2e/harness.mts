@@ -218,7 +218,7 @@ export async function stubBackend(
   {
     items = ITEMS,
     storylines = STORYLINES,
-  }: { items?: any[]; storylines?: any[] } = {},
+  }: { items?: any[]; storylines?: typeof STORYLINES } = {},
 ) {
   // The pages carry a hostname guard against analytics; this is a second
   // layer so nothing reaches Cloudflare or PostHog from here even if that
