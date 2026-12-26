@@ -361,6 +361,9 @@ export class TranquiloFeed extends HTMLElement {
         : Promise.resolve([]);
     } else if (deepLinkSlug) {
       firstBatch = this.resolveSlug(deepLinkSlug).then((target) => {
+        if (target && renderToken === this.activeRenderToken) {
+          host.openDeepLinkedItem(target);
+        }
         const pager = host.createPager(params, checkCategory);
         if (target && typeof target.shuffle_key === "number") {
           pager.start = target.shuffle_key;
@@ -580,9 +583,10 @@ export class TranquiloFeed extends HTMLElement {
     const source = raw.slice(0, cut);
     const id = raw.slice(cut + 1);
     if (!id) return Promise.resolve(null);
+    // Fully hydrated, so the detail panel opens without a second lookup.
     return host
-      .fetchItemsByKeys([`${source}:${id}`])
-      .then((body) => host.absorbPage(body.items || [])[0] || null)
+      .resolveItemsByKeys([`${source}:${id}`])
+      .then((found) => found[0] || null)
       .catch((err) => {
         // A feed starting at a random offset beats no feed, so a failed
         // lookup degrades to an ordinary session.
