@@ -3,9 +3,9 @@ import type { CloudgearApi as Api } from "virtual:cloudgear-api";
 let api: Promise<Api> | undefined;
 
 const startCloudgear = async (): Promise<Api> => {
-  const { $api } = await import("virtual:cloudgear-api");
-  if (!$api) throw new Error("this build has no cloudgear API");
-  return $api();
+  const { cdnClient } = await import("virtual:cloudgear-api");
+  if (!cdnClient) throw new Error("this build has no cloudgear API");
+  return cdnClient();
 };
 
 export function warmApi(): void {
@@ -33,9 +33,5 @@ export async function callApi(
     if (api === pending) api = undefined;
     throw error;
   }
-  const url = new URL(pathWithQuery, "https://placeholder.invalid");
-  return client.fetch(
-    client.resolver.urlFor({ path: url.pathname, query: url.searchParams }),
-    init,
-  );
+  return client.fetch(pathWithQuery, init);
 }

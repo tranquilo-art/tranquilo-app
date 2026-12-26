@@ -77,7 +77,7 @@ jobs:
           { "extends": "./tsconfig.json", "exclude": ["setup.ts"] }
           EOF
           # setup.ts is outside the root tsconfig; this checks it, and that the
-          # hand-written CloudgearApi type matches what $api returns.
+          # hand-written CloudgearApi type matches what cdnClient returns.
           cat > tsconfig.ci-setup.json <<EOF
           {
             "extends": "./tsconfig.json",
