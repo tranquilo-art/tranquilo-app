@@ -463,6 +463,9 @@ class TranquiloApp {
         pendingDeepLinkSlug = null;
         return slug;
       },
+      openDeepLinkedItem: (item) => {
+        detailModalEl.open(item);
+      },
       consumeLandOnFirstWork: () => {
         const land = landOnFirstWork;
         landOnFirstWork = false;
@@ -1397,11 +1400,7 @@ class TranquiloApp {
       setArtistFilter(sharedFilters.artist);
     } else {
       renderChips();
-      feedEl.render(
-        hadDeepLinkArtwork
-          ? () => openDeepLinkedArtwork(initialSlug)
-          : undefined,
-      );
+      feedEl.render();
     }
 
     // Opens after the feed renders (not instead of), so closing the
@@ -1451,17 +1450,6 @@ class TranquiloApp {
       )
     ) {
       trackEvent("share_link_gone", { kind: goneKind });
-    }
-
-    function openDeepLinkedArtwork(slug: string) {
-      const cut = slug.indexOf("-");
-      resolveItemsByKeys([`${slug.slice(0, cut)}:${slug.slice(cut + 1)}`])
-        .then((found) => {
-          if (found[0]) detailModalEl.open(found[0]);
-        })
-        .catch((err: unknown) => {
-          console.error("deep link: detail open failed", err);
-        });
     }
 
     function slugFromLocation() {

@@ -72,6 +72,8 @@ export interface ITranquiloFeedHost {
   // Read-and-clear atomically so a second render() never re-honours a
   // link already consumed.
   consumeDeepLinkSlug(): string | null;
+  // The deep-linked work, as soon as it resolves; the feed loads behind it.
+  openDeepLinkedItem(item: Item): void;
   // True once, for an arrival from a dead shared link: start on the first
   // work rather than the intro.
   consumeLandOnFirstWork(): boolean;
