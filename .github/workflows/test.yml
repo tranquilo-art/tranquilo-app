@@ -77,7 +77,7 @@ jobs:
           { "extends": "./tsconfig.json", "exclude": ["setup.ts"] }
           EOF
           # setup.ts is outside the root tsconfig; this checks it, and that the
-          # hand-written CloudgearApi type matches what $api returns.
+          # hand-written CloudgearApi type matches what cdnClient returns.
           cat > tsconfig.ci-setup.json <<EOF
           {
             "extends": "./tsconfig.json",
@@ -104,6 +104,16 @@ jobs:
         env:
           PROVISIONING_STRATEGY: cloudgear
         run: bun run build
+      - name: setup.ts stays out of the browser bundle
+        run: |
+          if ! grep -rqF "x-amz-content-sha256" dist --include='*.js'; then
+            echo "::error::the cloudgear client is not in the bundle"
+            exit 1
+          fi
+          if grep -rlE "PATREON_WEBHOOK_SECRET|aws/router\.ts" dist --include='*.js'; then
+            echo "::error::setup.ts reached the browser bundle"
+            exit 1
+          fi
       # The badge used to be auto-committed back to main from here, but
       # branch protection now requires every change to land through a pull
       # request with verified signatures -- a plain `git push` from CI can

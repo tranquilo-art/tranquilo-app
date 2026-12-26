@@ -4,17 +4,13 @@ const seen: { url: string; init?: RequestInit }[] = [];
 const state = { failures: 0, calls: 0 };
 
 vi.mock("virtual:cloudgear-api", () => ({
-  $api: async () => {
+  cdnClient: () => {
     state.calls += 1;
     if (state.failures > 0) {
       state.failures -= 1;
       throw new Error("setup failed");
     }
     return {
-      resolver: {
-        urlFor: ({ path, query }: { path: string; query: URLSearchParams }) =>
-          `${path}?${query.toString()}`,
-      },
       fetch: async (url: string, init?: RequestInit) => {
         seen.push({ url, init });
         return new Response("ok");

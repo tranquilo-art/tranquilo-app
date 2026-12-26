@@ -258,7 +258,7 @@ curl -i "https://api.<ENV_DOMAIN>/sitemap.xml"   # 403: the router needs the sit
 curl -i "https://web.<ENV_DOMAIN>/sitemap.xml"   # the same route through the site CDN
 ```
 
-check a POST route too: it goes through the site CDN to the API CDN, so the caller MUST send `x-amz-content-sha256` (the SHA-256 hex digest of the body). The frontend gets it from `$api.fetch` in `setup.ts`; the webhook routes are the exception (see the notes)
+check a POST route too: it goes through the site CDN to the API CDN, so the caller MUST send `x-amz-content-sha256` (the SHA-256 hex digest of the body). The frontend gets it from `cdnClient()` in `@cloudgear/cdn/client` (see `src/lib/callApi.ts`); the webhook routes are the exception (see the notes)
 
 **Notes:**
 

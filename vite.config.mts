@@ -48,7 +48,7 @@ export default defineConfig({
   appType: "mpa",
   plugins: [
     baseTemplate(import.meta.dirname),
-    cloudgearApi(import.meta.dirname, provisioningStrategy),
+    cloudgearApi(provisioningStrategy),
     headPartial(import.meta.dirname),
     imgCdnPreconnect(),
     bootPreload(import.meta.dirname),
