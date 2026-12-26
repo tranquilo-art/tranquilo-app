@@ -274,7 +274,7 @@ test.describe("pt-BR Terms and Privacy", () => {
       expect(main, `${p} not disclosed`).toContain(p);
     }
     expect(main).toContain("ANPD");
-    expect(main).toContain("13 de setembro de 2026");
+    expect(main).toContain("26 de dezembro de 2026");
     expect(main).toMatch(/processadas fora do Brasil/);
     expect(main).toMatch(/Estados Unidos/);
     expect(main).toMatch(/termos de busca/i);
