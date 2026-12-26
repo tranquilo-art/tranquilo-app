@@ -222,6 +222,7 @@ describe("against a real database", () => {
     "035_visitor_rate_state.sql",
     "060_visitor_budget_events.sql",
     "065_visitor_spent.sql",
+    "070_visitor_bypass_counts.sql",
   ];
 
   it("counts denials per visitor and day, and keeps them apart by budget", async () => {

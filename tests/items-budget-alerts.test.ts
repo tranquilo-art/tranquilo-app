@@ -16,6 +16,7 @@ beforeEach(async () => {
     "035_visitor_rate_state.sql",
     "060_visitor_budget_events.sql",
     "065_visitor_spent.sql",
+    "070_visitor_bypass_counts.sql",
   ]);
 });
 afterEach(async () => {
@@ -119,5 +120,22 @@ describe("items budget denials", () => {
     expect(
       await checkItemsBudgetDenials(broken as unknown as QuerySql),
     ).toEqual([]);
+  });
+
+  it("says how much of the refused total carried the bypass header", async () => {
+    await denial("a", 600);
+    await sql.query(
+      "UPDATE items_budget_events SET bypass_denied_cost = 540 WHERE visitor = 'a'",
+    );
+    const [line] = await checkItemsBudgetDenials(sql);
+    expect(line).toContain(
+      "540 of 600 refused items carried the bypass header",
+    );
+  });
+
+  it("does not mention the header when none of it did", async () => {
+    await denial("a", 600);
+    const [line] = await checkItemsBudgetDenials(sql);
+    expect(line).not.toMatch(/bypass/i);
   });
 });

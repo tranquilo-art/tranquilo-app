@@ -27,6 +27,10 @@ function res() {
   };
 }
 const from = (ip: string) => ({ headers: { "x-forwarded-for": ip } });
+const BYPASS_TOKEN = "test-bypass-token";
+const withBypass = (ip: string, token = BYPASS_TOKEN) => ({
+  headers: { "x-forwarded-for": ip, "x-tranquilo-bypass": token },
+});
 
 let sql: Sql;
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -46,12 +50,14 @@ beforeEach(async () => {
   vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   vi.stubEnv("RESEND_API_KEY", "re_test");
   vi.stubEnv("OPS_ALERT_EMAIL", "ops@example.com");
+  vi.stubEnv("FIREWALL_BYPASS_TOKEN", BYPASS_TOKEN);
   fetchMock = vi.fn(async () => ({ ok: true }));
   vi.stubGlobal("fetch", fetchMock);
   sql = await makeSql([
     "035_visitor_rate_state.sql",
     "060_visitor_budget_events.sql",
     "065_visitor_spent.sql",
+    "070_visitor_bypass_counts.sql",
   ]);
 });
 afterEach(async () => {
@@ -234,5 +240,61 @@ describe("limits on the alerts themselves", () => {
     vi.stubEnv("SUBMIT_NOTIFY_EMAIL", "");
     await read("203.0.113.5", VISITOR_DAILY_ITEMS_MIN);
     expect(emails()).toHaveLength(0);
+  });
+});
+
+describe("traffic carrying the bypass header", () => {
+  const readWith = (
+    req: ReturnType<typeof from>,
+    cost: number,
+    limits = ROOMY,
+  ) => itemsRateLimitOrRespond(sql, req, res(), cost, limits);
+
+  it("says how much of a heavy reader's volume carried the header", async () => {
+    const quarter = VISITOR_DAILY_ITEMS_MIN / 4;
+    await readWith(from("203.0.113.20"), quarter);
+    for (let i = 0; i < 3; i++)
+      await readWith(withBypass("203.0.113.20"), quarter);
+    expect(emailsAbout("heavily")).toHaveLength(1);
+    const text = lastEmailText();
+    expect(text).toContain(
+      `${quarter * 3} of ${VISITOR_DAILY_ITEMS_MIN} items carried the bypass header`,
+    );
+  });
+
+  it("is not mentioned when no request carried it", async () => {
+    await readWith(from("203.0.113.21"), VISITOR_DAILY_ITEMS_MIN);
+    expect(lastEmailText()).not.toMatch(/bypass/i);
+  });
+
+  it("does not count a header with the wrong value", async () => {
+    await readWith(
+      withBypass("203.0.113.22", "not-the-token"),
+      VISITOR_DAILY_ITEMS_MIN,
+    );
+    expect(lastEmailText()).not.toMatch(/bypass/i);
+  });
+
+  it("does not count anything when no token is configured", async () => {
+    vi.stubEnv("FIREWALL_BYPASS_TOKEN", "");
+    await readWith(withBypass("203.0.113.23", ""), VISITOR_DAILY_ITEMS_MIN);
+    expect(lastEmailText()).not.toMatch(/bypass/i);
+  });
+
+  it("still spends the budget and is refused like anyone else", async () => {
+    expect(await readWith(withBypass("203.0.113.24"), 100, TIGHT)).toBe(false);
+    expect(await readWith(withBypass("203.0.113.24"), 60, TIGHT)).toBe(true);
+  });
+
+  it("says how much of a refused visitor's total carried the header", async () => {
+    await readWith(withBypass("203.0.113.25"), 60, TIGHT);
+    const refusals = Math.ceil(VISITOR_DENIED_COST_MIN / 60);
+    for (let i = 0; i < refusals; i++)
+      await readWith(withBypass("203.0.113.25"), 60, TIGHT);
+    expect(emailsAbout("keeps hitting")).toHaveLength(1);
+    const text = JSON.parse(emailsAbout("keeps hitting")[0][1].body as string)
+      .text as string;
+    expect(text).toContain(`${refusals * 60} of ${refusals * 60}`);
+    expect(text).toMatch(/bypass header/);
   });
 });
