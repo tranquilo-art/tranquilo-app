@@ -116,6 +116,11 @@ refill_per_sec = 2
 capacity = 100000
 refill_per_sec = 20
 
+[subscribe]
+# A signup joins the list only after the emailed link is confirmed.
+link_ttl_hours = 48
+resend_cooldown_seconds = 60
+
 [auth]
 # Email sign-in links and sessions -- see lib/auth.ts. While enabled is false
 # /api/auth answers 404. Sign-in links always point at site_origin, never at

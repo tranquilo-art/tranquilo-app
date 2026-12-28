@@ -4,6 +4,8 @@
 // wholesale, so a signup that doesn't send a locale must keep the stored one.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/subscribe.ts";
+import { requestLocale } from "../lib/request-locale.ts";
+import { sealSignup } from "../lib/subscribe-confirm.ts";
 
 function mockRes(): any {
   return {
@@ -37,6 +39,7 @@ beforeEach(() => {
   calls = [];
   missingProperties = new Set();
   process.env.RESEND_API_KEY = "test-key";
+  vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: any) => {
@@ -69,10 +72,14 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.RESEND_API_KEY;
+  vi.unstubAllEnvs();
 });
 
-async function post(body: any) {
+// The confirmed step, which is the one that writes the contact.
+async function post({ email, source, locale }: any) {
+  const signup = { email, source, locale: requestLocale(locale) };
   const res = mockRes();
+  const body = { token: sealSignup(signup, "test-secret") };
   await handler({ method: "POST", body } as any, res);
   return res;
 }

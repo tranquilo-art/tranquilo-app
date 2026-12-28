@@ -9,7 +9,10 @@
 // Broadcast. A `locale` property records the language the signup was made
 // in (lib/request-locale.ts), so a later newsletter can match it.
 //
-// Required env var: RESEND_API_KEY (shared with api/submit-collection.ts).
+// Two POSTs: a form sends {email, source, locale} and gets a confirmation
+// email; pages/confirm.html sends {token} from it, which writes the contact.
+//
+// Required env vars: RESEND_API_KEY, ITEMS_CURSOR_SECRET.
 
 import { randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
@@ -19,13 +22,18 @@ import { isValidEmail } from "../lib/is-valid-email.ts";
 import { requestLocale } from "../lib/request-locale.ts";
 import { reportError, reportProblem } from "../lib/sentry.ts";
 import {
+  openSignup,
+  requestConfirmation,
+  type Signup,
+} from "../lib/subscribe-confirm.ts";
+import {
   rejectOverlongField,
   rejectOversizedBody,
   writeRateLimited,
 } from "../lib/write-guard.ts";
 
 const MAX_BODY_BYTES = 2048;
-const FIELD_MAX = { email: 254, source: 40, locale: 20 };
+const FIELD_MAX = { email: 254, source: 40, locale: 20, token: 700 };
 
 const VALID_SOURCES = new Set<unknown>([
   "pro_waitlist",
@@ -149,55 +157,12 @@ function createContact(apiKey: string, email: string, contact: MergedContact) {
   });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== "POST") {
-    res.statusCode = 405;
-    res.setHeader("Allow", "POST");
-    res.json({ error: "Method not allowed" });
-    return;
-  }
-
-  if (rejectOversizedBody(res, req.body, MAX_BODY_BYTES)) return;
-
-  const requestId = randomUUID();
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  if (rejectOverlongField(res, body, FIELD_MAX)) return;
-  if (await writeRateLimited(getSql(), req, res, "subscribe")) return;
-
-  const email = body.email;
-  const source = body.source;
-  const locale = requestLocale(body.locale);
-
-  if (!isValidEmail(email)) {
-    res.statusCode = 400;
-    res.json({ error: "Invalid email" });
-    return;
-  }
-  if (!VALID_SOURCES.has(source)) {
-    // A visitor can't choose the source -- each form hard-codes it -- so an
-    // unknown one means a form and this list disagree.
-    await reportProblem(
-      "subscribe.invalid_source",
-      "subscribe: a form sent a source this endpoint doesn't accept",
-      { source: String(source).slice(0, 100) },
-    );
-    res.statusCode = 400;
-    res.json({ error: "Invalid source" });
-    return;
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("subscribe: missing RESEND_API_KEY env var");
-    await reportProblem(
-      "subscribe.not_configured",
-      "subscribe: RESEND_API_KEY is not set",
-    );
-    res.statusCode = 500;
-    res.json({ error: "Subscribe isn't configured yet" });
-    return;
-  }
-
+async function addContact(
+  res: VercelResponse,
+  apiKey: string,
+  { email, source, locale }: Signup,
+  requestId: string,
+) {
   let contact: MergedContact, resendRes: Response, errBody: string;
   try {
     contact = await mergedContact(apiKey, email, source, locale);
@@ -248,6 +213,89 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
 
+    res.statusCode = 200;
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("subscribe: unexpected error", err);
+    await reportError(err);
+    res.statusCode = 500;
+    res.json({ error: "Unexpected server error" });
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== "POST") {
+    res.statusCode = 405;
+    res.setHeader("Allow", "POST");
+    res.json({ error: "Method not allowed" });
+    return;
+  }
+
+  if (rejectOversizedBody(res, req.body, MAX_BODY_BYTES)) return;
+
+  const requestId = randomUUID();
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  if (rejectOverlongField(res, body, FIELD_MAX)) return;
+  if (await writeRateLimited(getSql(), req, res, "subscribe")) return;
+
+  const apiKey = process.env.RESEND_API_KEY;
+  const secret = process.env.ITEMS_CURSOR_SECRET;
+  if (!apiKey || !secret) {
+    const missing = apiKey ? "ITEMS_CURSOR_SECRET" : "RESEND_API_KEY";
+    console.error(`subscribe: missing ${missing} env var`);
+    await reportProblem(
+      "subscribe.not_configured",
+      `subscribe: ${missing} is not set`,
+    );
+    res.statusCode = 500;
+    res.json({ error: "Subscribe isn't configured yet" });
+    return;
+  }
+
+  if (body.token) {
+    const signup = openSignup(body.token, secret);
+    if (!signup) {
+      res.statusCode = 400;
+      res.json({ error: "This link is invalid or expired" });
+      return;
+    }
+    return addContact(res, apiKey, signup, requestId);
+  }
+
+  const email = body.email;
+  const source = body.source;
+  const locale = requestLocale(body.locale);
+
+  if (!isValidEmail(email)) {
+    res.statusCode = 400;
+    res.json({ error: "Invalid email" });
+    return;
+  }
+  if (!VALID_SOURCES.has(source)) {
+    // A visitor can't choose the source -- each form hard-codes it -- so an
+    // unknown one means a form and this list disagree.
+    await reportProblem(
+      "subscribe.invalid_source",
+      "subscribe: a form sent a source this endpoint doesn't accept",
+      { source: String(source).slice(0, 100) },
+    );
+    res.statusCode = 400;
+    res.json({ error: "Invalid source" });
+    return;
+  }
+
+  const signup = { email, source: source as string, locale };
+  try {
+    if (!(await requestConfirmation(getSql(), apiKey, secret, signup))) {
+      await reportProblem(
+        "subscribe.resend_failed",
+        "subscribe: Resend did not accept a confirmation email",
+        { requestId, source },
+      );
+      res.statusCode = 502;
+      res.json({ error: "Couldn't subscribe right now" });
+      return;
+    }
     res.statusCode = 200;
     res.json({ ok: true });
   } catch (err) {

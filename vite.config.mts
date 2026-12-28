@@ -65,6 +65,7 @@ export default defineConfig({
         // any unmatched path with a real 404 status, no rewrite needed.
         notFound: resolve(import.meta.dirname, "404.html"),
         about: resolve(import.meta.dirname, "pages/about.html"),
+        confirm: resolve(import.meta.dirname, "pages/confirm.html"),
         curator: resolve(import.meta.dirname, "pages/curator.html"),
         getInvolved: resolve(import.meta.dirname, "pages/get-involved.html"),
         feedback: resolve(import.meta.dirname, "pages/feedback.html"),

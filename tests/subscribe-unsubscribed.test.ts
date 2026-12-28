@@ -4,6 +4,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/subscribe.ts";
+import { sealSignup } from "../lib/subscribe-confirm.ts";
 
 type MockRes = {
   statusCode: number;
@@ -43,6 +44,7 @@ beforeEach(() => {
   lookup = { ok: false, status: 404, json: async () => ({}) };
   creates = [];
   process.env.RESEND_API_KEY = "test-key";
+  vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init?: RequestInit) => {
@@ -56,13 +58,19 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.RESEND_API_KEY;
+  vi.unstubAllEnvs();
 });
 
 async function post() {
   const res = mockRes();
   const req = {
     method: "POST",
-    body: { email: "a@example.com", source: "newsletter_submit" },
+    body: {
+      token: sealSignup(
+        { email: "a@example.com", source: "newsletter_submit", locale: null },
+        "test-secret",
+      ),
+    },
   };
   await handler(
     req as unknown as VercelRequest,

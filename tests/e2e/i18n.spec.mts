@@ -179,7 +179,7 @@ test.describe("a ?lang=pt-BR link", () => {
     await page.click("#newsletterSubmitBtn");
     await expect(page.locator("#newsletterSuccess")).toBeVisible();
     await expect(page.locator("#newsletterSuccess")).toContainText(
-      "Você está na lista",
+      "Confira seu e-mail",
     );
     expect(posted.locale).toBe("pt-BR");
   });
