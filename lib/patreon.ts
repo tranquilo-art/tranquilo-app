@@ -2,7 +2,7 @@
 // status and tier ids are kept; email and payment details are never read.
 // Overrides (display_name, anonymous, approved) are hand-edited and never
 // written here; a patron is listed only once approved.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Sql } from "./db.ts";
 
 export const MEMBER_EVENTS = [
@@ -50,6 +50,33 @@ export function verifyPatreonSignature(
   if (!signature || !/^[0-9a-f]{32}$/i.test(signature)) return false;
   const expected = createHmac("md5", secret).update(rawBody).digest();
   return timingSafeEqual(expected, Buffer.from(signature, "hex"));
+}
+
+export interface Delivery {
+  digest: string;
+  action: "save" | "delete";
+}
+
+// The event header is unsigned, so only the body identifies a delivery.
+export function deliveryOf(rawBody: string, event: string): Delivery {
+  return {
+    digest: createHash("sha256").update(rawBody).digest("hex"),
+    action: event === "members:delete" ? "delete" : "save",
+  };
+}
+
+export async function wasApplied(sql: Sql, d: Delivery): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM patreon_deliveries
+    WHERE body_sha256 = ${d.digest} AND action = ${d.action}`;
+  return rows.length > 0;
+}
+
+export async function markApplied(sql: Sql, d: Delivery): Promise<void> {
+  await sql`
+    INSERT INTO patreon_deliveries (body_sha256, action)
+    VALUES (${d.digest}, ${d.action})
+    ON CONFLICT DO NOTHING`;
 }
 
 type Json = Record<string, unknown>;
