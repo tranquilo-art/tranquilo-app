@@ -112,8 +112,8 @@ describe("the origin fetch actually uses it", () => {
     // whole file, since a loose negative regex would match the corrected
     // code too.
     const call = originFetch.slice(
-      originFetch.indexOf("await fetch(current"),
-      originFetch.indexOf("await fetch(current") + 220,
+      originFetch.indexOf("await pinnedFetch(current"),
+      originFetch.indexOf("await pinnedFetch(current") + 220,
     );
     expect(call, "the origin fetch sends no headers").toContain("headers:");
   });
