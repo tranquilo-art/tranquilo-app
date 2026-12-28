@@ -9,12 +9,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSql, type Sql } from "../../lib/db.ts";
 import {
+  applyDelivery,
   deliveryOf,
-  forgetPatron,
-  markApplied,
   MEMBER_EVENTS,
   parseMemberPayload,
-  savePatron,
   verifyPatreonSignature,
   wasApplied,
 } from "../../lib/patreon.ts";
@@ -94,12 +92,7 @@ export default async function handler(
     if (!sql) throw new Error("DATABASE_URL is not set");
     const delivery = deliveryOf(rawBody, event);
     const replayed = await wasApplied(sql, delivery);
-    if (!replayed) {
-      if (delivery.action === "delete")
-        await forgetPatron(sql, member.memberId);
-      else await savePatron(sql, member);
-      await markApplied(sql, delivery);
-    }
+    if (!replayed) await applyDelivery(sql, delivery, member);
     res.statusCode = 200;
     res.json({ ok: true, handled: !replayed });
   } catch (err) {

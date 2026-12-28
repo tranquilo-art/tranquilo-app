@@ -70,10 +70,7 @@ async function call(req: VercelRequest) {
 
 beforeEach(async () => {
   process.env.PATREON_WEBHOOK_SECRET = SECRET;
-  sql = await makeSql([
-    "053_patrons.sql",
-    "071_patreon_deliveries.sql",
-  ]);
+  sql = await makeSql(["053_patrons.sql", "071_patreon_deliveries.sql"]);
 });
 
 afterEach(() => {
@@ -127,6 +124,14 @@ describe("api/webhooks/patreon", () => {
     await call(request("members:delete", member()));
     const [row] = await sql`SELECT full_name FROM patrons`;
     expect(row.full_name).toBe("Ana Souza");
+  });
+
+  it("never restores a name from a delete body sent as an update", async () => {
+    await call(request("members:create", member()));
+    await call(request("members:delete", member("former_patron")));
+    await call(request("members:update", member("former_patron")));
+    const [row] = await sql`SELECT full_name FROM patrons`;
+    expect(row.full_name).toBe("");
   });
 
   it("applies a delivery again when storing it failed", async () => {
