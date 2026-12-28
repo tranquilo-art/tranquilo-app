@@ -55,7 +55,7 @@ jobs:
           grep -qF "version: \"$v\"" api/openapi.yaml || { echo "api/openapi.yaml is not at $v" >&2; exit 1; }
       - name: Validate the changelog has this version
         run: |
-          awk -v h="## $VERSION" 'index($0, "## ") == 1 { on = ($0 == h || index($0, h " ") == 1); next } on' CHANGELOG.md | grep -q . || { echo "CHANGELOG.md has no $VERSION entry" >&2; exit 1; }
+          awk -v h="## $VERSION" 'index($0, "## ") == 1 { on = ($0 == h || index($0, h " ") == 1); next } on' CHANGELOG.md | grep . >/dev/null || { echo "CHANGELOG.md has no $VERSION entry" >&2; exit 1; }
 
   checks:
     needs: validate
@@ -79,10 +79,13 @@ jobs:
         run: awk -v h="## $VERSION" 'index($0, "## ") == 1 { on = ($0 == h || index($0, h " ") == 1); next } on' CHANGELOG.md > notes.md
       - name: Check existing tag
         run: |
-          existing=$(gh api "repos/${GITHUB_REPOSITORY}/commits/refs/tags/$VERSION" --jq .sha 2>/dev/null) || existing=
-          if [ -n "$existing" ] && [ "$existing" != "$GITHUB_SHA" ]; then
-            echo "$VERSION exists at $existing, not $GITHUB_SHA" >&2
-            exit 1
+          found=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .ref")
+          if [ -n "$found" ]; then
+            existing=$(gh api "repos/${GITHUB_REPOSITORY}/commits/refs/tags/$VERSION" --jq .sha)
+            if [ "$existing" != "$GITHUB_SHA" ]; then
+              echo "$VERSION exists at $existing, not $GITHUB_SHA" >&2
+              exit 1
+            fi
           fi
       - name: Publish release
         run: |
