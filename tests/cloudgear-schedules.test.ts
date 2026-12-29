@@ -107,7 +107,7 @@ describe("setup.ts routes", () => {
 
   it("serve the API through a CDN without a certificate on the router", () => {
     expect(setup).toContain('authenticated: "iam"');
-    expect(setup).toContain('new CDN("aws", cert, { webAcl: true, router })');
+    expect(setup).toContain('new CDN("aws", cert, { webAcl: true, router,');
     expect(setup).not.toMatch(/new FunctionRouter\("aws", \{[^}]*cert:/);
   });
 
@@ -159,14 +159,7 @@ describe("setup.ts routes", () => {
     ["items", [...NOTIFY, "GELATO_KEY"]],
     [
       "images",
-      [
-        "BLOB_READ_WRITE_TOKEN",
-        "IMG_CDN_BASE_URL",
-        "S3_ACCESS_KEY_ID",
-        "S3_BUCKET",
-        "S3_REGION",
-        "S3_SECRET_ACCESS_KEY",
-      ],
+      ["BLOB_READ_WRITE_TOKEN", "IMG_CDN_BASE_URL", "S3_BUCKET", "S3_REGION"],
     ],
     ["resendWebhook", [...NOTIFY, "RESEND_WEBHOOK_SECRET"]],
     ["patreonWebhook", ["DATABASE_URL", "PATREON_WEBHOOK_SECRET"]],
@@ -178,14 +171,31 @@ describe("setup.ts routes", () => {
     const holders = (name: string) =>
       Object.keys(secretsOf).filter((file) => secretsOf[file].includes(name));
     expect(holders("GELATO_KEY")).toEqual(["items"]);
-    expect(holders("S3_SECRET_ACCESS_KEY")).toEqual(["images"]);
+    expect(holders("S3_SECRET_ACCESS_KEY")).toEqual([]);
     expect(holders("BLOB_READ_WRITE_TOKEN")).toEqual(["images"]);
     expect(holders("PATREON_WEBHOOK_SECRET")).toEqual(["patreonWebhook"]);
     expect(holders("RESEND_WEBHOOK_SECRET")).toEqual(["resendWebhook"]);
   });
 
+  it("set the managed security headers on the API and image CDNs", () => {
+    const api = setup.slice(setup.indexOf("const $api"));
+    expect(
+      api.match(
+        /response_headers_policy: "67f7725c-6f97-4210-82d7-5512b31e9d03"/g,
+      ),
+    ).toHaveLength(2);
+  });
+
   it("serve the site without an empty root object", () => {
     const site = setup.slice(0, setup.indexOf("const $api"));
     expect(site).not.toContain("default_root_object");
+  });
+});
+
+describe("setup.ts storage", () => {
+  it("give image functions a role instead of storage keys", () => {
+    expect(setup).toContain('"env.S3_USE_ROLE": "1"');
+    expect(setup.match(/policies: imageObjects/g)).toHaveLength(2);
+    expect(setup).not.toContain("S3_SECRET_ACCESS_KEY");
   });
 });
