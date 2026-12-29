@@ -96,6 +96,18 @@ describe("signup confirmation", () => {
     expect(emails()).toHaveLength(1);
   });
 
+  it("caps the emails one address gets in a day", async () => {
+    const cap = TRANQUILO_CONFIG.subscribe.daily_emails_per_address;
+    for (let i = 0; i <= cap; i++) {
+      await sql.query(
+        "UPDATE visitor_fetch_state SET last_refill = now() - interval '2 minutes' " +
+          "WHERE ip LIKE 'write:subscribe-address:%' AND ip NOT LIKE '%:day'",
+      );
+      expect((await post(SIGNUP, `203.0.113.${i + 1}`)).statusCode).toBe(200);
+    }
+    expect(emails()).toHaveLength(cap);
+  });
+
   it("refuses an altered or expired token", async () => {
     const good = sealSignup(SIGNUP, SECRET);
     const altered = `${good.slice(0, -2)}${good.endsWith("AA") ? "BB" : "AA"}`;

@@ -120,6 +120,7 @@ refill_per_sec = 20
 # A signup joins the list only after the emailed link is confirmed.
 link_ttl_hours = 48
 resend_cooldown_seconds = 60
+daily_emails_per_address = 5
 
 [auth]
 # Email sign-in links and sessions -- see lib/auth.ts. While enabled is false

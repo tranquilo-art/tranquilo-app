@@ -85,34 +85,22 @@ function extractPropertyStringValue(raw: unknown): string | null {
   return null;
 }
 
-// `unsubscribed` is null for a first-time signup. For an existing contact
-// it's their current choice, which a signup must never undo -- otherwise
-// anyone could put an unsubscribed address back on the list.
-type MergedContact = {
-  properties: Record<string, string>;
-  unsubscribed: boolean | null;
-};
-
-async function mergedContact(
+async function mergedProperties(
   apiKey: string,
   email: string,
   newSource: string,
   newLocale: string | null,
-): Promise<MergedContact> {
+): Promise<Record<string, string>> {
   const merged: Record<string, string> = { source: newSource };
   if (newLocale) merged.locale = newLocale;
 
   const getRes = await getContact(apiKey, email);
-  if (getRes.status === 404) return { properties: merged, unsubscribed: null };
-  // Any other failure leaves us not knowing whether they unsubscribed, so
-  // write nothing rather than risk re-subscribing them.
+  if (getRes.status === 404) return merged;
+  // Writing without the current contact would drop its properties.
   if (!getRes.ok) {
     throw new Error(`subscribe: contact lookup failed (${getRes.status})`);
   }
   const data = await getRes.json();
-  // Anything but an explicit false counts as unsubscribed, so an
-  // unexpected response shape can't re-subscribe anyone.
-  const unsubscribed = data?.unsubscribed !== false;
 
   const rawExisting = data?.properties?.source;
   const existing = extractPropertyStringValue(rawExisting);
@@ -139,10 +127,15 @@ async function mergedContact(
     );
     if (storedLocale) merged.locale = storedLocale;
   }
-  return { properties: merged, unsubscribed };
+  return merged;
 }
 
-function createContact(apiKey: string, email: string, contact: MergedContact) {
+// Only a confirmed signup gets here, so it also resubscribes.
+function createContact(
+  apiKey: string,
+  email: string,
+  properties: Record<string, string>,
+) {
   return fetch("https://api.resend.com/contacts", {
     method: "POST",
     headers: {
@@ -151,8 +144,8 @@ function createContact(apiKey: string, email: string, contact: MergedContact) {
     },
     body: JSON.stringify({
       email: email,
-      unsubscribed: contact.unsubscribed ?? false,
-      properties: contact.properties,
+      unsubscribed: false,
+      properties,
     }),
   });
 }
@@ -163,10 +156,10 @@ async function addContact(
   { email, source, locale }: Signup,
   requestId: string,
 ) {
-  let contact: MergedContact, resendRes: Response, errBody: string;
+  let properties: Record<string, string>, resendRes: Response, errBody: string;
   try {
-    contact = await mergedContact(apiKey, email, source, locale);
-    resendRes = await createContact(apiKey, email, contact);
+    properties = await mergedProperties(apiKey, email, source, locale);
+    resendRes = await createContact(apiKey, email, properties);
 
     if (!resendRes.ok) {
       errBody = await resendRes.text();
@@ -177,10 +170,10 @@ async function addContact(
       ) {
         // Creating a property that already exists is harmless, so create
         // every one this contact carries rather than parse which was missing.
-        for (const key of Object.keys(contact.properties)) {
+        for (const key of Object.keys(properties)) {
           await createStringProperty(apiKey, key);
         }
-        resendRes = await createContact(apiKey, email, contact);
+        resendRes = await createContact(apiKey, email, properties);
         if (!resendRes.ok) {
           errBody = await resendRes.text();
           console.error(

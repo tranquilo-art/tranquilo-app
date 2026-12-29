@@ -1,6 +1,5 @@
-// Resend's create-contact upserts, so /api/subscribe must carry an existing
-// contact's unsubscribe choice through -- otherwise anyone could put an
-// unsubscribed address back on the list just by entering it in a form.
+// Only the emailed confirmation may put an unsubscribed address back on the
+// list; entering it in a form must not.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../api/subscribe.ts";
@@ -79,32 +78,19 @@ async function post() {
   return res;
 }
 
-describe("subscribe respects an existing unsubscribe", () => {
+describe("subscribe and an existing unsubscribe", () => {
   it("subscribes a first-time signup", async () => {
     const res = await post();
     expect(res.statusCode).toBe(200);
     expect(creates.at(-1)?.unsubscribed).toBe(false);
   });
 
-  it("keeps an unsubscribed contact unsubscribed", async () => {
+  it("resubscribes an address that confirms again", async () => {
     lookup = found({ unsubscribed: true, properties: {} });
     const res = await post();
-    // Same reply as a real signup, so the form doesn't reveal list status.
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true });
-    expect(creates.at(-1)?.unsubscribed).toBe(true);
-  });
-
-  it("keeps a subscribed contact subscribed", async () => {
-    lookup = found({ unsubscribed: false, properties: {} });
-    await post();
     expect(creates.at(-1)?.unsubscribed).toBe(false);
-  });
-
-  it("treats a contact with no clear status as unsubscribed", async () => {
-    lookup = found({ properties: {} });
-    await post();
-    expect(creates.at(-1)?.unsubscribed).toBe(true);
   });
 
   it("writes nothing when the lookup fails", async () => {

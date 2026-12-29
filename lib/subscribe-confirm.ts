@@ -143,8 +143,8 @@ async function sendConfirmEmail(
   }
 }
 
-// False when an email was due and could not be sent. One address gets one
-// email per cooldown; a repeat inside it counts as sent.
+// False when an email was due and could not be sent. A request over the
+// address's cooldown or daily cap counts as sent.
 export async function requestConfirmation(
   sql: QuerySql | null,
   apiKey: string,
@@ -152,16 +152,15 @@ export async function requestConfirmation(
   signup: Signup,
 ): Promise<boolean> {
   const bucket = addressBucket(signup.email, secret);
-  const cooldown = TRANQUILO_CONFIG.subscribe.resend_cooldown_seconds;
+  const { resend_cooldown_seconds: cooldown, daily_emails_per_address: daily } =
+    TRANQUILO_CONFIG.subscribe;
   if (sql) {
+    const take = async (key: string, capacity: number, refill: number) =>
+      ((await sql.query(ACQUIRE_SQL, [key, 1, capacity, refill])) as unknown[])
+        .length > 0;
     try {
-      const rows = (await sql.query(ACQUIRE_SQL, [
-        bucket,
-        1,
-        1,
-        1 / cooldown,
-      ])) as unknown[];
-      if (!rows.length) return true;
+      if (!(await take(bucket, 1, 1 / cooldown))) return true;
+      if (!(await take(`${bucket}:day`, daily, daily / 86_400))) return true;
     } catch (_err) {
       // The visitor budget has already been charged.
     }
