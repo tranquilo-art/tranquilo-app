@@ -1,6 +1,6 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { gzipSync } from "node:zlib";
+import { deflateRawSync, deflateSync, gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.unmock("../lib/pinned-fetch.ts");
@@ -16,6 +16,15 @@ const server = http.createServer((req, res) => {
   if (req.url === "/gzip") {
     res.writeHead(200, { "content-encoding": "gzip" });
     return res.end(gzipSync("packed"));
+  }
+  if (req.url === "/deflate" || req.url === "/raw-deflate") {
+    const pack = req.url === "/deflate" ? deflateSync : deflateRawSync;
+    res.writeHead(200, { "content-encoding": "deflate" });
+    return res.end(pack("packed"));
+  }
+  if (req.url === "/cut") {
+    res.writeHead(200);
+    return res.write("part", () => res.socket?.destroy());
   }
   res.end("plain");
 });
@@ -51,6 +60,15 @@ describe("pinnedFetch", () => {
 
   it("decodes a compressed body", async () => {
     expect(await (await get("/gzip")).text()).toBe("packed");
+  });
+
+  it.each(["/deflate", "/raw-deflate"])("decodes %s", async (path) => {
+    expect(await (await get(path)).text()).toBe("packed");
+  });
+
+  it("fails a body that is cut off", async () => {
+    const res = await get("/cut");
+    await expect(res.text()).rejects.toThrow();
   });
 
   it("rejects once aborted", async () => {

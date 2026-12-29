@@ -3,8 +3,13 @@
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import type { LookupFunction } from "node:net";
-import { Readable } from "node:stream";
-import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { PassThrough, pipeline, Readable } from "node:stream";
+import {
+  createBrotliDecompress,
+  createGunzip,
+  createInflate,
+  createInflateRaw,
+} from "node:zlib";
 
 export interface PinnedAddress {
   address: string;
@@ -19,7 +24,6 @@ interface PinnedInit {
 
 const DECODERS = {
   br: createBrotliDecompress,
-  deflate: createInflate,
   gzip: createGunzip,
 };
 const NO_BODY_STATUSES = new Set([204, 205, 304]);
@@ -29,6 +33,35 @@ function pinnedLookup(addresses: PinnedAddress[]): LookupFunction {
     if (options.all) callback(null, addresses);
     else callback(null, addresses[0].address, addresses[0].family);
   };
+}
+
+// The stream reports errors to whoever reads the body.
+const settled = () => {};
+
+// "deflate" arrives with or without the zlib header.
+function inflateEither(source: Readable): Readable {
+  const body = new PassThrough();
+  source.once("data", (first: Buffer) => {
+    source.pause();
+    source.unshift(first);
+    const zlib = (first[0] & 0x0f) === 8 ? createInflate : createInflateRaw;
+    pipeline(source, zlib(), body, settled);
+  });
+  source.once("end", () => {
+    if (!source.readableDidRead) body.end();
+  });
+  source.once("error", (err) => body.destroy(err));
+  return body;
+}
+
+function decode(incoming: Readable, encoding: string | undefined): Readable {
+  if (encoding === "deflate") return inflateEither(incoming);
+  const body = new PassThrough();
+  if (encoding && Object.hasOwn(DECODERS, encoding)) {
+    const decoder = DECODERS[encoding as keyof typeof DECODERS]();
+    return pipeline(incoming, decoder, body, settled);
+  }
+  return pipeline(incoming, body, settled);
 }
 
 function toResponse(incoming: IncomingMessage): Response {
@@ -41,13 +74,7 @@ function toResponse(incoming: IncomingMessage): Response {
     return new Response(null, { status, headers });
   }
   const encoding = headers.get("content-encoding")?.trim().toLowerCase();
-  let body: Readable = incoming;
-  if (encoding && Object.hasOwn(DECODERS, encoding)) {
-    const decoder = DECODERS[encoding as keyof typeof DECODERS]();
-    incoming.on("error", (err) => decoder.destroy(err));
-    decoder.on("close", () => incoming.destroy());
-    body = incoming.pipe(decoder);
-  }
+  const body = decode(incoming, encoding);
   return new Response(Readable.toWeb(body) as ReadableStream, {
     status,
     headers,
