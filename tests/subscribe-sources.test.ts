@@ -28,6 +28,7 @@ function clientSources(): string[] {
 
 beforeEach(() => {
   process.env.RESEND_API_KEY = "test-key";
+  vi.stubEnv("RESEND_FROM_EMAIL", "news@example.org");
   vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   vi.stubGlobal(
     "fetch",

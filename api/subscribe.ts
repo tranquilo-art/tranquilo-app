@@ -12,7 +12,8 @@
 // Two POSTs: a form sends {email, source, locale} and gets a confirmation
 // email; pages/confirm.html sends {token} from it, which writes the contact.
 //
-// Required env vars: RESEND_API_KEY, ITEMS_CURSOR_SECRET.
+// Required env vars: RESEND_API_KEY, ITEMS_CURSOR_SECRET, and
+// RESEND_FROM_EMAIL for a form signup.
 
 import { randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
@@ -255,6 +256,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return addContact(res, apiKey, signup, requestId);
   }
 
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!from) {
+    console.error("subscribe: missing RESEND_FROM_EMAIL env var");
+    await reportProblem(
+      "subscribe.not_configured",
+      "subscribe: RESEND_FROM_EMAIL is not set",
+    );
+    res.statusCode = 500;
+    res.json({ error: "Subscribe isn't configured yet" });
+    return;
+  }
+
   const email = body.email;
   const source = body.source;
   const locale = requestLocale(body.locale);
@@ -279,7 +292,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const signup = { email, source: source as string, locale };
   try {
-    if (!(await requestConfirmation(getSql(), apiKey, secret, signup))) {
+    if (
+      !(await requestConfirmation(getSql(), { apiKey, from }, secret, signup))
+    ) {
       await reportProblem(
         "subscribe.resend_failed",
         "subscribe: Resend did not accept a confirmation email",

@@ -115,8 +115,13 @@ function addressBucket(email: string, secret: string): string {
   return `write:subscribe-address:${digest}`;
 }
 
+interface Mail {
+  apiKey: string;
+  from: string;
+}
+
 async function sendConfirmEmail(
-  apiKey: string,
+  { apiKey, from }: Mail,
   signup: Signup,
   url: string,
 ): Promise<boolean> {
@@ -129,8 +134,7 @@ async function sendConfirmEmail(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from:
-          process.env.RESEND_FROM_EMAIL || "Tranquilo <onboarding@resend.dev>",
+        from,
         to: [signup.email],
         subject: copy.subject,
         text: copy.text(url, linkTtlHours()),
@@ -147,7 +151,7 @@ async function sendConfirmEmail(
 // address's cooldown or daily cap counts as sent.
 export async function requestConfirmation(
   sql: QuerySql | null,
-  apiKey: string,
+  mail: Mail,
   secret: string,
   signup: Signup,
 ): Promise<boolean> {
@@ -166,9 +170,16 @@ export async function requestConfirmation(
     }
   }
   const url = confirmUrl(sealSignup(signup, secret), signup.locale);
-  if (await sendConfirmEmail(apiKey, signup, url)) return true;
+  if (await sendConfirmEmail(mail, signup, url)) return true;
   await sql
     ?.query("DELETE FROM visitor_fetch_state WHERE ip = $1", [bucket])
+    .catch(() => {});
+  // A failed send does not count toward the cap.
+  await sql
+    ?.query(
+      "UPDATE visitor_fetch_state SET tokens = LEAST(capacity, tokens + 1) WHERE ip = $1",
+      [`${bucket}:day`],
+    )
     .catch(() => {});
   return false;
 }

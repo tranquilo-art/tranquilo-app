@@ -36,6 +36,7 @@ beforeEach(() => {
   reportProblem.mockClear();
   resendPost = { ok: true, status: 200, text: "" };
   process.env.RESEND_API_KEY = "test-key";
+  vi.stubEnv("RESEND_FROM_EMAIL", "news@example.org");
   vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   process.env.SUBMIT_NOTIFY_EMAIL = "ops@example.com";
   vi.stubGlobal(

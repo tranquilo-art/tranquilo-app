@@ -6,6 +6,8 @@ import { makeSql } from "./helpers/pg.ts";
 
 const db = vi.hoisted(() => ({ sql: null as unknown }));
 vi.mock("../lib/db.ts", () => ({ getSql: () => db.sql }));
+const reportProblem = vi.hoisted(() => vi.fn());
+vi.mock("../lib/sentry.ts", () => ({ reportProblem, reportError: vi.fn() }));
 
 const { default: handler } = await import("../api/subscribe.ts");
 
@@ -32,6 +34,7 @@ beforeEach(async () => {
   db.sql = sql;
   sent = [];
   vi.stubEnv("RESEND_API_KEY", "re_test");
+  vi.stubEnv("RESEND_FROM_EMAIL", "news@example.org");
   vi.stubEnv("ITEMS_CURSOR_SECRET", SECRET);
   vi.stubGlobal(
     "fetch",
@@ -106,6 +109,29 @@ describe("signup confirmation", () => {
       expect((await post(SIGNUP, `203.0.113.${i + 1}`)).statusCode).toBe(200);
     }
     expect(emails()).toHaveLength(cap);
+  });
+
+  it("refuses a signup when no sender is set", async () => {
+    vi.stubEnv("RESEND_FROM_EMAIL", "");
+    expect((await post(SIGNUP)).statusCode).toBe(500);
+    expect(sent).toEqual([]);
+    expect(reportProblem).toHaveBeenCalledWith(
+      "subscribe.not_configured",
+      "subscribe: RESEND_FROM_EMAIL is not set",
+    );
+  });
+
+  it("does not count a failed send toward the daily cap", async () => {
+    const accept = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 500 })),
+    );
+    for (let i = 0; i < 8; i++)
+      expect((await post(SIGNUP, `203.0.113.${i + 1}`)).statusCode).toBe(502);
+    vi.stubGlobal("fetch", accept);
+    expect((await post(SIGNUP)).statusCode).toBe(200);
+    expect(emails()).toHaveLength(1);
   });
 
   it("refuses an altered or expired token", async () => {
