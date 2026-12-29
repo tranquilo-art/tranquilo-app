@@ -2,6 +2,8 @@
 
 ## v2.0.0 - 2026-12-28
 
+Breaking changes affect `/api/items` and predate `/v1/items`.
+
 ### Major
 
 - Merge PR #196: Remove curated text from bulk item responses [deploy] (1a676ee)
@@ -628,7 +630,7 @@
 - Merge PR #21: visual search Phases 1-3 (8fecdfd)
 - Merge PR #22: fix(deps) pin @vercel/og to 0.11.1 (2427947)
 - chore: gitignore macOS .DS_Store (008694f)
-- Merge pull request #19 from tranquilo-art/mel/tra-365-fix-flaky-race-in-storyline-filter-e2e-test (2a21be3)
+- Merge pull request #19: fix a flaky race in the storyline-filter e2e test (2a21be3)
 - Merge pull request #20 from tranquilo-art/mel/fix-readme-badge-urls (ef1ae22)
 - Update vercel.json (146dc94)
 - fix(sql) fix [deploy] (6e92b16)
@@ -637,7 +639,7 @@
 - fix(sql) fix (3133048)
 - Fix/sql error (#14) [deploy] (94ee3af)
 - fix(sql) fix sql (#13) [deploy] (24c198b)
-- Merge pull request #9 from tranquilo-art/mel/tra-361-sql-tagged-template-fix (6d22829)
+- Merge pull request #9: fix the retired sql() tagged-template syntax (6d22829)
 - Add branded 404 page and shared outage error state [deploy] (ac3a076)
 - Add branded 404 page and shared outage error state (629b1c7)
 - chore(ci) [deploy] (6730c97)
