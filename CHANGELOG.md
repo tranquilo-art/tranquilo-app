@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.0.0 - 2026-12-28
+## v2.0.0 - 2026-12-29
 
 Breaking changes affect `/api/items` and predate `/v1/items`.
 
@@ -169,6 +169,28 @@ Breaking changes affect `/api/items` and predate `/v1/items`.
 
 ### Patch
 
+- Say which CDNs the headers policy covers (20d4883)
+- Merge main into the response headers branch (7cedcbb)
+- Merge main into the storage role branch (e32d9f4)
+- Use a refused send in the invite-only test (638fac7)
+- Keep sign-in links when the email service errors (7c4fa17)
+- Group the storage role test separately (5ff99ef)
+- Set a response headers policy on the API and image CDNs (ac303e1)
+- Check the account tables under the read role (4834684)
+- Refuse a throttled share page in plain text (d87e103)
+- Keep sign-in limiter keys under the pruned prefix (1be5630)
+- Keep sign-in links on timed out sends and cap emails per address (21eef7e)
+- Renumber the read role migration (cf984fe)
+- Sort read connection imports (7771743)
+- Use a read-only connection for public catalogue queries (efda479)
+- Mirror vercel.json headers on the AWS site CDN (149047b)
+- Use function roles for image storage on AWS (6ca9ecf)
+- Keep the quote budget comment as it was (1fcd102)
+- Set a response headers policy on the site CDN (d8c4a62)
+- Run the image warm jobs in a named environment (80fe8fd)
+- Require a request budget for print quotes (2f02716)
+- Budget share page and sitemap requests (0da213f)
+- Confirm sign-in with a click and steady link requests (368e7b7)
 - Add release workflow (#323) (cd0cced)
 - Tighten endpoint checks and bind each AWS function to its own secrets (#322) (9bf781a)
 - Fix the request type in the curated shapes test (6a3b01f)
@@ -518,6 +540,15 @@ Breaking changes affect `/api/items` and predate `/v1/items`.
 
 ### Other
 
+- Merge pull request #337 from tranquilo-art/claude/security-hardening (e89710d)
+- Merge pull request #334 from tranquilo-art/claude/storage-role (8ef2a9a)
+- Merge pull request #335 from tranquilo-art/claude/site-content-policy (8b7d172)
+- Merge pull request #336 from tranquilo-art/claude/public-read-role (2fe214d)
+- Merge pull request #327 from tranquilo-art/claude/page-request-budget (e2fcbc5)
+- Merge pull request #326 from tranquilo-art/claude/sign-in-flow (4ed2cf4)
+- Merge pull request #332 from tranquilo-art/claude/site-response-headers (67fc26a)
+- Merge pull request #331 from tranquilo-art/claude/warm-job-environment (8919f01)
+- Merge pull request #330 from tranquilo-art/claude/quote-budget (883d50f)
 - Bump @biomejs/biome from 2.5.15 to 2.6.11 (#297) (f4698a9)
 - Merge branch 'main' into closed-overlays-tab-order (53dd739)
 - Load the cloudgear client through a virtual module (#289) (a8e62c9)
