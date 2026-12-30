@@ -63,7 +63,11 @@
     "posthog-js": "^1.438.6",
     "sharp": "^0.35.5",
     "svix": "^2.5.0",
-    "ws": "^8.22.0"
+    "ws": "^8.23.0"
+  },
+  "overrides": {
+    "sharp": "^0.35.5",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
