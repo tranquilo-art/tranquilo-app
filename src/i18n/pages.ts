@@ -14,6 +14,7 @@ type TranslatedPages = Readonly<Record<string, readonly string[]>>;
 export const TRANSLATED_PAGES: TranslatedPages = {
   "pt-BR": [
     "about.html",
+    "confirm.html",
     "curator.html",
     "feedback.html",
     "get-involved.html",

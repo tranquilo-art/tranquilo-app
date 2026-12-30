@@ -253,8 +253,7 @@ export const ptBR: Dictionary = {
   "newsletter.title": "Um momento de arte por mês",
   "newsletter.body": "Uma mensagem por mês com arte selecionada. Sem spam.",
   "newsletter.subscribe": "Inscrever-se",
-  "newsletter.success":
-    "Você está na lista. Fique de olho na nossa próxima mensagem.",
+  "newsletter.success": "Confira seu e-mail para confirmar a inscrição.",
 
   "account.open": "Conta",
   "account.close": "Fechar",

@@ -161,6 +161,10 @@ form.addEventListener("submit", (e) => {
             // completely silent.
             if (!res.ok)
               throw new Error(`subscribe returned HTTP ${res.status}`);
+            const note = document.getElementById("submitConfirmNote");
+            if (!note) return;
+            note.textContent = t("newsletter.success");
+            note.style.display = "block";
           })
           .catch((err) => {
             console.error("newsletter opt-in failed", err);

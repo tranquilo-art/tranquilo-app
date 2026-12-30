@@ -297,7 +297,7 @@ export const en = {
   "newsletter.title": "Enjoy a monthly art moment",
   "newsletter.body": "A monthly note with curated art. No spam.",
   "newsletter.subscribe": "Subscribe",
-  "newsletter.success": "You're on the list — look out for our next note.",
+  "newsletter.success": "Check your email to confirm your subscription.",
 
   // The account dialog (TranquiloAccountModal.ts) and its toasts; the
   // email field uses the form.* keys above.

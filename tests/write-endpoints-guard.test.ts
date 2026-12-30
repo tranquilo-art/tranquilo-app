@@ -47,6 +47,7 @@ beforeEach(() => {
   sqlMock.query.mockReset();
   sqlMock.query.mockResolvedValue([{ tokens: 10 }]);
   vi.stubEnv("RESEND_API_KEY", "test-key");
+  vi.stubEnv("RESEND_FROM_EMAIL", "news@example.org");
   vi.stubEnv("SUBMIT_NOTIFY_EMAIL", "ops@example.com");
 });
 

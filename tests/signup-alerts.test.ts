@@ -15,6 +15,7 @@ vi.mock("../lib/sentry.ts", () => ({
 
 const { default: subscribe } = await import("../api/subscribe.ts");
 const { default: submit } = await import("../api/submit-collection.ts");
+const { sealSignup } = await import("../lib/subscribe-confirm.ts");
 
 function mockRes(): any {
   return {
@@ -35,6 +36,8 @@ beforeEach(() => {
   reportProblem.mockClear();
   resendPost = { ok: true, status: 200, text: "" };
   process.env.RESEND_API_KEY = "test-key";
+  vi.stubEnv("RESEND_FROM_EMAIL", "news@example.org");
+  vi.stubEnv("ITEMS_CURSOR_SECRET", "test-secret");
   process.env.SUBMIT_NOTIFY_EMAIL = "ops@example.com";
   vi.stubGlobal(
     "fetch",
@@ -50,6 +53,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.RESEND_API_KEY;
   delete process.env.SUBMIT_NOTIFY_EMAIL;
+  vi.unstubAllEnvs();
 });
 
 async function call(handler: any, body: any) {
@@ -76,10 +80,18 @@ describe("subscribe alerts on our failures", () => {
 
   it("Resend refusing the contact", async () => {
     resendPost = { ok: false, status: 500, text: "upstream broke" };
-    const res = await call(subscribe, SIGNUP);
+    const token = sealSignup({ ...SIGNUP, locale: null }, "test-secret");
+    const res = await call(subscribe, { token });
     expect(res.statusCode).toBe(502);
     expect(reportProblem).toHaveBeenCalledTimes(1);
     expect(reported()).toContain("500");
+  });
+
+  it("Resend refusing the confirmation email", async () => {
+    resendPost = { ok: false, status: 403, text: "domain not verified" };
+    const res = await call(subscribe, SIGNUP);
+    expect(res.statusCode).toBe(502);
+    expect(reportProblem).toHaveBeenCalledTimes(1);
   });
 
   it("a missing API key", async () => {
