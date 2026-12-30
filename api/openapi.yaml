@@ -571,7 +571,7 @@ paths:
         HMAC-MD5 of the raw body. On a members:* or members:pledge:* event,
         stores the member's name, status and tiers for the About page's
         patron list; members:delete blanks the stored name. Every other
-        event type is acknowledged and ignored.
+        event type, and a body already applied, is acknowledged and ignored.
       parameters:
         - name: X-Patreon-Event
           in: header
@@ -598,7 +598,7 @@ paths:
                   ok: { type: boolean }
                   handled:
                     type: boolean
-                    description: false for an event type other than members:*.
+                    description: false for an event type other than members:*, or a replayed body.
         "400":
           description: Unreadable body, or not a member resource.
           content:

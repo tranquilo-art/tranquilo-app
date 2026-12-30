@@ -70,7 +70,7 @@ async function call(req: VercelRequest) {
 
 beforeEach(async () => {
   process.env.PATREON_WEBHOOK_SECRET = SECRET;
-  sql = await makeSql(["053_patrons.sql"]);
+  sql = await makeSql(["053_patrons.sql", "071_patreon_deliveries.sql"]);
 });
 
 afterEach(() => {
@@ -107,6 +107,40 @@ describe("api/webhooks/patreon", () => {
     expect(res.statusCode).toBe(200);
     const [row] = await sql`SELECT full_name, patron_status FROM patrons`;
     expect(row).toEqual({ full_name: "", patron_status: null });
+  });
+
+  it("ignores a replayed body, so an old status can't return", async () => {
+    await call(request("members:pledge:create", member()));
+    await call(request("members:pledge:delete", member("former_patron")));
+    const res = await call(request("members:pledge:create", member()));
+    expect(res.body).toEqual({ ok: true, handled: false });
+    const [row] = await sql`SELECT patron_status FROM patrons`;
+    expect(row.patron_status).toBe("former_patron");
+  });
+
+  it("ignores a replayed delete after the member rejoins", async () => {
+    await call(request("members:delete", member()));
+    await call(request("members:create", member("declined_patron")));
+    await call(request("members:delete", member()));
+    const [row] = await sql`SELECT full_name FROM patrons`;
+    expect(row.full_name).toBe("Ana Souza");
+  });
+
+  it("never restores a name from a delete body sent as an update", async () => {
+    await call(request("members:create", member()));
+    await call(request("members:delete", member("former_patron")));
+    await call(request("members:update", member("former_patron")));
+    const [row] = await sql`SELECT full_name FROM patrons`;
+    expect(row.full_name).toBe("");
+  });
+
+  it("applies a delivery again when storing it failed", async () => {
+    await sql`ALTER TABLE patrons RENAME TO patrons_away`;
+    const failed = await call(request("members:create", member()));
+    expect(failed.statusCode).toBe(500);
+    await sql`ALTER TABLE patrons_away RENAME TO patrons`;
+    const retried = await call(request("members:create", member()));
+    expect(retried.body).toEqual({ ok: true, handled: true });
   });
 
   it("rejects a bad signature and stores nothing", async () => {

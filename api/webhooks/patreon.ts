@@ -9,11 +9,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSql, type Sql } from "../../lib/db.ts";
 import {
-  forgetPatron,
+  applyDelivery,
+  deliveryOf,
   MEMBER_EVENTS,
   parseMemberPayload,
-  savePatron,
   verifyPatreonSignature,
+  wasApplied,
 } from "../../lib/patreon.ts";
 import { reportError } from "../../lib/sentry.ts";
 
@@ -89,10 +90,11 @@ export default async function handler(
   const sql = opts && "sql" in opts ? opts.sql : getSql();
   try {
     if (!sql) throw new Error("DATABASE_URL is not set");
-    if (event === "members:delete") await forgetPatron(sql, member.memberId);
-    else await savePatron(sql, member);
+    const delivery = deliveryOf(rawBody, event);
+    const replayed = await wasApplied(sql, delivery);
+    if (!replayed) await applyDelivery(sql, delivery, member);
     res.statusCode = 200;
-    res.json({ ok: true, handled: true });
+    res.json({ ok: true, handled: !replayed });
   } catch (err) {
     console.error("patreon webhook: failed to store member", err);
     await reportError(err);

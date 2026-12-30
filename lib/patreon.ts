@@ -2,7 +2,7 @@
 // status and tier ids are kept; email and payment details are never read.
 // Overrides (display_name, anonymous, approved) are hand-edited and never
 // written here; a patron is listed only once approved.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Sql } from "./db.ts";
 
 export const MEMBER_EVENTS = [
@@ -50,6 +50,66 @@ export function verifyPatreonSignature(
   if (!signature || !/^[0-9a-f]{32}$/i.test(signature)) return false;
   const expected = createHmac("md5", secret).update(rawBody).digest();
   return timingSafeEqual(expected, Buffer.from(signature, "hex"));
+}
+
+export interface Delivery {
+  digest: string;
+  action: "save" | "delete";
+}
+
+// The event header is unsigned, so only the body identifies a delivery.
+export function deliveryOf(rawBody: string, event: string): Delivery {
+  return {
+    digest: createHash("sha256").update(rawBody).digest("hex"),
+    action: event === "members:delete" ? "delete" : "save",
+  };
+}
+
+// A body applied as a delete never applies again as a save.
+export async function wasApplied(sql: Sql, d: Delivery): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM patreon_deliveries
+    WHERE body_sha256 = ${d.digest}
+      AND (action = ${d.action} OR action = 'delete')`;
+  return rows.length > 0;
+}
+
+// One statement each, so the claim and the write commit together.
+export async function applyDelivery(
+  sql: Sql,
+  d: Delivery,
+  member: PatreonMember,
+): Promise<void> {
+  if (d.action === "delete") {
+    await sql`
+      WITH claim AS (
+        INSERT INTO patreon_deliveries (body_sha256, action)
+        VALUES (${d.digest}, ${d.action})
+        ON CONFLICT DO NOTHING
+        RETURNING 1
+      )
+      UPDATE patrons
+      SET full_name = '', patron_status = NULL, tier_ids = '{}', updated_at = now()
+      WHERE member_id = ${member.memberId} AND EXISTS (SELECT 1 FROM claim)`;
+    return;
+  }
+  await saveTiers(sql, member.tiers);
+  await sql`
+    WITH claim AS (
+      INSERT INTO patreon_deliveries (body_sha256, action)
+      VALUES (${d.digest}, ${d.action})
+      ON CONFLICT DO NOTHING
+      RETURNING 1
+    )
+    INSERT INTO patrons (member_id, full_name, patron_status, tier_ids)
+    SELECT ${member.memberId}::text, ${member.fullName}::text,
+      ${member.patronStatus}::text, ${member.tierIds}::text[]
+    FROM claim
+    ON CONFLICT (member_id) DO UPDATE SET
+      full_name = EXCLUDED.full_name,
+      patron_status = EXCLUDED.patron_status,
+      tier_ids = EXCLUDED.tier_ids,
+      updated_at = now()`;
 }
 
 type Json = Record<string, unknown>;
