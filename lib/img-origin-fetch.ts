@@ -3,6 +3,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import sharp from "sharp";
+import { type PinnedAddress, pinnedFetch } from "./pinned-fetch.ts";
 import * as identity from "./source-identity.ts";
 
 export type OriginTier = "display" | "lightbox";
@@ -305,7 +306,7 @@ export function lookupWithin(
   resolve: OriginResolver,
   signal: AbortSignal,
   capMs: number,
-): Promise<{ address: string }[]> {
+): Promise<PinnedAddress[]> {
   return new Promise((settle, reject) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const done = () => {
@@ -335,17 +336,16 @@ export function lookupWithin(
   });
 }
 
-// Narrows, but cannot close, the race between this lookup and the connect.
-async function assertPublicResolution(
+async function publicAddresses(
   url: string,
   resolve: OriginResolver,
   signal: AbortSignal,
   capMs: number,
-): Promise<void> {
+): Promise<PinnedAddress[]> {
   const host = new URL(url).hostname
     .replace(/^\[|\]$/g, "")
     .replace(/\.+$/, "");
-  let addresses: { address: string }[];
+  let addresses: PinnedAddress[];
   try {
     addresses = await lookupWithin(host, resolve, signal, capMs);
   } catch (_e) {
@@ -359,6 +359,7 @@ async function assertPublicResolution(
       "dns-private",
       "resolves to a non-public address",
     );
+  return addresses;
 }
 
 export async function fetchOriginOnce(
@@ -408,16 +409,16 @@ export async function fetchFollowingRedirectsUnchecked(
     let current = url;
     let r: Response;
     for (let hop = 0; ; hop++) {
-      await assertPublicResolution(
+      const addresses = await publicAddresses(
         current,
         resolve,
         controller.signal,
         dnsTimeoutMs,
       );
-      r = await fetch(current, {
+      r = await pinnedFetch(current, {
+        addresses,
         signal: controller.signal,
         headers: identity.imageFetchHeaders(source),
-        redirect: "manual",
       });
       if (!REDIRECT_STATUSES.has(r.status)) break;
       const location = r.headers.get("location");

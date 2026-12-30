@@ -29,6 +29,7 @@ export default defineConfig({
     testTimeout: 20_000,
     hookTimeout: 60_000,
     globalSetup: ["tests/global-setup.ts"],
+    setupFiles: ["tests/setup-pinned-fetch.ts"],
     include: ["tests/**/*.test.ts"],
     exclude: ["tests/e2e/**", "node_modules/**"],
     env: Object.fromEntries(PRODUCTION_ONLY_ENV.map((name) => [name, ""])),
